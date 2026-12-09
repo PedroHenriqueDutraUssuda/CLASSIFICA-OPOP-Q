@@ -6,7 +6,7 @@
   <title>POP-Q Master: Simulador &amp; Game de Pelve</title>
   <style>
     /* =====================================================================
-       RESET & DESIGN TOKENS (CSS PURO — ZERO DEPENDÊNCIAS EXTERNAS)
+       RESET & DESIGN TOKENS (100% CSS PURO — ZERO DEPENDÊNCIAS EXTERNAS)
        ===================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -62,7 +62,6 @@
       --radius-lg: 16px;
       --radius-xl: 22px;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.22);
     }
 
@@ -87,18 +86,17 @@
       background: none;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
     /* =====================================================================
-       OVERLAY DE BOAS-VINDAS (100% CLICÁVEL E SEM BLOQUEIOS)
+       OVERLAY DE BOAS-VINDAS
        ===================================================================== */
     .modal-overlay {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 1000;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.68);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -109,7 +107,7 @@
     .welcome-card {
       background: var(--bg-card);
       border-radius: var(--radius-xl);
-      max-width: 580px;
+      max-width: 560px;
       width: 100%;
       box-shadow: var(--shadow-lg);
       overflow: hidden;
@@ -193,12 +191,6 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      position: relative;
-      z-index: 1002;
-    }
-
-    .welcome-actions button {
-      pointer-events: auto;
     }
 
     /* =====================================================================
@@ -209,9 +201,9 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 16px;
+      padding: 11px 16px;
       border-radius: var(--radius-md);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       transition: background-color 0.18s ease, transform 0.1s ease, border-color 0.18s ease;
       text-align: center;
@@ -429,7 +421,6 @@
       color: var(--text-muted);
     }
 
-    /* Grid do Simulador */
     .sim-grid {
       display: grid;
       grid-template-columns: 1.25fr 1fr;
@@ -792,11 +783,11 @@
 
     .cell-step-btn {
       flex: 1;
-      padding: 5px 0;
+      padding: 6px 0;
       border-radius: 6px;
       background: #ffffff;
       border: 1px solid var(--border-strong);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--text-main);
     }
@@ -827,7 +818,6 @@
       user-select: none;
     }
 
-    /* Presets */
     .presets-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -966,13 +956,21 @@
       .welcome-hero h1 {
         font-size: 22px;
       }
+      .welcome-actions {
+        flex-direction: column;
+      }
+    }
+
+    /* REGRA .hidden SEMPRE POR ÚLTIMO PARA GARANTIR PRECEDÊNCIA ABSOLUTA */
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
 
   <!-- =====================================================================
-       TELA INICIAL DE BOAS-VINDAS
+       TELA INICIAL DE BOAS-VINDAS (2 BOTÕES CLAROS COM onclick GLOBAL)
        ===================================================================== -->
   <div id="welcome-overlay" class="modal-overlay">
     <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
@@ -1003,14 +1001,11 @@
           </div>
         </div>
         <div class="welcome-actions">
-          <button type="button" id="btn-welcome-tutorial" class="btn btn-primary" style="flex: 1;">
+          <button type="button" id="btn-welcome-tutorial" class="btn btn-primary" style="flex: 1;" onclick="window.iniciarTutorial()">
             📖 Iniciar Tutorial POP-Q
           </button>
-          <button type="button" id="btn-welcome-lab" class="btn btn-teal" style="flex: 1;">
-            🔬 Explorar Laboratório
-          </button>
-          <button type="button" id="btn-welcome-quiz" class="btn btn-secondary btn-full">
-            🩺 Ir direto para Desafio Clínico
+          <button type="button" id="btn-welcome-lab" class="btn btn-teal" style="flex: 1;" onclick="window.iniciarSimulador()">
+            🔬 Ir direto para o Simulador
           </button>
         </div>
       </div>
@@ -1031,16 +1026,16 @@
       </div>
 
       <nav class="nav-tabs" aria-label="Modos do Simulador">
-        <button type="button" id="tab-tutorial" class="nav-tab">📖 Tutorial POP-Q</button>
-        <button type="button" id="tab-lab" class="nav-tab active">🔬 Laboratório</button>
-        <button type="button" id="tab-quiz" class="nav-tab">🩺 Desafio Clínico</button>
-        <button type="button" id="tab-builder" class="nav-tab">🛠️ Construtor</button>
+        <button type="button" id="tab-tutorial" class="nav-tab" onclick="window.abrirAba('tutorial')">📖 Tutorial POP-Q</button>
+        <button type="button" id="tab-lab" class="nav-tab active" onclick="window.abrirAba('lab')">🔬 Laboratório</button>
+        <button type="button" id="tab-quiz" class="nav-tab" onclick="window.abrirAba('quiz')">🩺 Desafio Clínico</button>
+        <button type="button" id="tab-builder" class="nav-tab" onclick="window.abrirAba('builder')">🛠️ Construtor</button>
       </nav>
 
       <div class="topbar-stats">
         <div class="stat-pill stat-xp" title="Experiência">XP <span id="xp-display">0</span></div>
         <div class="stat-pill stat-streak" title="Sequência de acertos">🔥 <span id="streak-display">0</span></div>
-        <button type="button" id="btn-open-cheat" class="btn btn-teal btn-sm">📋 Cola POP-Q</button>
+        <button type="button" id="btn-open-cheat" class="btn btn-teal btn-sm" onclick="window.abrirCola()">📋 Cola POP-Q</button>
       </div>
     </div>
   </header>
@@ -1048,7 +1043,7 @@
   <!-- =====================================================================
        CONTEÚDO PRINCIPAL
        ===================================================================== -->
-  <main class="main-container">
+  <main id="app-main" class="main-container">
 
     <!-- ===================================================================
          ABA 1: TUTORIAL POP-Q (3 MÓDULOS)
@@ -1060,9 +1055,9 @@
           <h2 style="font-size: 18px; margin-top: 4px;">Tutorial Interativo da Classificação POP-Q</h2>
         </div>
         <div class="tut-mod-btns">
-          <button type="button" id="tut-btn-1" class="tut-mod-btn active">1. Regra do Hímen</button>
-          <button type="button" id="tut-btn-2" class="tut-mod-btn">2. Os 9 Quadrados</button>
-          <button type="button" id="tut-btn-3" class="tut-mod-btn">3. Clínica &amp; Estágios</button>
+          <button type="button" id="tut-btn-1" class="tut-mod-btn active" onclick="window.mudarModuloTutorial(1)">1. Regra do Hímen</button>
+          <button type="button" id="tut-btn-2" class="tut-mod-btn" onclick="window.mudarModuloTutorial(2)">2. Os 9 Quadrados</button>
+          <button type="button" id="tut-btn-3" class="tut-mod-btn" onclick="window.mudarModuloTutorial(3)">3. Clínica &amp; Estágios</button>
         </div>
       </div>
 
@@ -1102,7 +1097,7 @@
           </div>
 
           <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
-            <button type="button" id="btn-tut-next-2" class="btn btn-primary">Próximo: Os 9 Quadrados →</button>
+            <button type="button" class="btn btn-primary" onclick="window.mudarModuloTutorial(2)">Próximo: Os 9 Quadrados →</button>
           </div>
         </div>
 
@@ -1152,10 +1147,10 @@
         <div class="card card-pad" style="display: flex; flex-direction: column; justify-content: space-between;">
           <div id="tut-cell-detail"></div>
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
-            <button type="button" id="btn-tut-back-1" class="btn btn-secondary btn-sm">← Voltar</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.mudarModuloTutorial(1)">← Voltar</button>
             <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-              <button type="button" id="btn-see-on-pelvis" class="btn btn-teal btn-sm">🔬 Ver este ponto na pelve</button>
-              <button type="button" id="btn-tut-next-3" class="btn btn-primary btn-sm">Próximo: Clínica &amp; Estágios →</button>
+              <button type="button" class="btn btn-teal btn-sm" onclick="window.verPontoNaPelve()">🔬 Ver este ponto na pelve</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="window.mudarModuloTutorial(3)">Próximo: Clínica &amp; Estágios →</button>
             </div>
           </div>
         </div>
@@ -1171,7 +1166,7 @@
               <p style="margin-top: 6px;">Herniação da bexiga sobre a parede vaginal anterior por defeito da fáscia pubocervical (Nível II de DeLancey). É o tipo mais comum.</p>
               <p style="margin-top: 8px; background: var(--ant-soft); padding: 8px; border-radius: 8px;"><strong>Clínica:</strong> "Bola na vagina", jato urinário fraco, esvaziamento incompleto ou <em>IUE oculta</em>.</p>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm btn-full btn-tut-preset" data-preset="cistocele2">Simular Cistocele →</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-full" onclick="window.simularDoTutorial('cistocele2')">Simular Cistocele →</button>
           </div>
 
           <div class="manifest-card" style="border-top: 4px solid var(--api);">
@@ -1181,7 +1176,7 @@
               <p style="margin-top: 6px;">Falha dos ligamentos uterossacros e cardinais (Nível I). Se histerectomizada, desce a cúpula vaginal (ponto C; ponto D é omitido).</p>
               <p style="margin-top: 8px; background: var(--api-soft); padding: 8px; border-radius: 8px;"><strong>Clínica:</strong> Peso pélvico vespertino, abaulamento central e úlceras tróficas na procidência total.</p>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm btn-full btn-tut-preset" data-preset="uterino3">Simular Prolapso Uterino →</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-full" onclick="window.simularDoTutorial('uterino3')">Simular Prolapso Uterino →</button>
           </div>
 
           <div class="manifest-card" style="border-top: 4px solid var(--pos);">
@@ -1191,7 +1186,7 @@
               <p style="margin-top: 6px;">Protrusão da parede anterior do reto contra a parede vaginal posterior por fraqueza da fáscia retovaginal (Nível II).</p>
               <p style="margin-top: 8px; background: var(--pos-soft); padding: 8px; border-radius: 8px;"><strong>Clínica:</strong> Constipação, evacuação incompleta e <em>splinting</em> (compressão digital vaginal/perineal para evacuar).</p>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm btn-full btn-tut-preset" data-preset="retocele2">Simular Retocele →</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-full" onclick="window.simularDoTutorial('retocele2')">Simular Retocele →</button>
           </div>
 
           <div class="manifest-card" style="border-top: 4px solid var(--warn);">
@@ -1201,7 +1196,7 @@
               <p style="margin-top: 6px;">Herniação de alças do intestino delgado através do fundo de saco de Douglas para o septo retovaginal superior.</p>
               <p style="margin-top: 8px; background: var(--warn-soft); padding: 8px; border-radius: 8px;"><strong>Propedêutica:</strong> Diferenciada da retocele pelo <strong>toque bidigital</strong> (vaginal + retal).</p>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm btn-full btn-tut-preset" data-preset="procidencia4">Ver Descenso de Douglas →</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-full" onclick="window.simularDoTutorial('procidencia4')">Ver Descenso de Douglas →</button>
           </div>
 
           <div class="manifest-card" style="border-top: 4px solid var(--primary); grid-column: span 2;">
@@ -1210,7 +1205,7 @@
               <h4>Alongamento Hipertrófico do Colo Uterino</h4>
               <p style="margin-top: 6px;">O colo uterino alonga-se e atinge o hímen (ex: <strong>C = +1 cm</strong>), simulando prolapso uterino, mas o fórnice posterior permanece alto (ex: <strong>D = −7 cm</strong>), comprovando integridade dos ligamentos uterossacros.</p>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm btn-tut-preset" data-preset="alongamento" style="align-self: flex-start;">Visualizar Alongamento na Pelve →</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="align-self: flex-start;" onclick="window.simularDoTutorial('alongamento')">Visualizar Alongamento na Pelve →</button>
           </div>
         </div>
 
@@ -1224,8 +1219,8 @@
             <div class="stage-pill-box st-4"><strong>Estágio IV</strong>Eversão total: <strong>&ge; +(tvl − 2) cm</strong>.</div>
           </div>
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);">
-            <button type="button" id="btn-tut-back-2" class="btn btn-secondary btn-sm">← Voltar aos 9 Quadrados</button>
-            <button type="button" id="btn-tut-go-lab" class="btn btn-primary">Ir para o Laboratório Interativo 🔬</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.mudarModuloTutorial(2)">← Voltar aos 9 Quadrados</button>
+            <button type="button" class="btn btn-primary" onclick="window.abrirAba('lab')">Ir para o Laboratório Interativo 🔬</button>
           </div>
         </div>
       </div>
@@ -1242,12 +1237,12 @@
           <div class="card-header">
             <div>
               <div class="card-title">Corte Sagital Mediano da Pelve Feminina</div>
-              <div class="card-sub">Passe o mouse ou ajuste a grade POP-Q para visualizar a deformação</div>
+              <div class="card-sub">Clique ou ajuste a grade POP-Q para visualizar a deformação em tempo real</div>
             </div>
-            <button type="button" id="btn-toggle-labels" class="btn btn-secondary btn-sm">Ocultar rótulos</button>
+            <button type="button" id="btn-toggle-labels" class="btn btn-secondary btn-sm" onclick="window.alternarRotulos()">Ocultar rótulos</button>
           </div>
 
-          <div id="pelvis-svg-wrapper" class="pelvis-stage">
+          <div class="pelvis-stage">
             <svg id="pelvis-svg" viewBox="0 0 600 480" role="img" aria-label="Representação anatômica sagital da pelve feminina">
               <defs>
                 <linearGradient id="grad-pelvis-bg" x1="0" y1="0" x2="0" y2="1">
@@ -1298,7 +1293,7 @@
               <!-- Régua lateral (-10 a +10 cm) -->
               <g id="ruler-group" font-size="9.5" font-weight="700"></g>
 
-              <!-- Sacro segmentado + Canal Sacral + Cóccix -->
+              <!-- Sacro segmentado + Cóccix -->
               <g id="svg-sacrum-group">
                 <path d="M 488 45 Q 522 105 516 185 Q 510 245 485 282 Q 474 290 468 278 Q 484 232 486 182 Q 488 118 462 60 Z" fill="url(#grad-bone)" stroke="#64748b" stroke-width="1.8" />
                 <path d="M 498 62 Q 510 120 505 185 Q 502 225 488 258" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" opacity="0.55" />
@@ -1311,7 +1306,7 @@
                 <text x="478" y="318" font-size="9" font-weight="600" fill="#64748b" text-anchor="middle">Cóccix</text>
               </g>
 
-              <!-- Sínfise Púbica com Fibrocartilagem -->
+              <!-- Sínfise Púbica -->
               <g id="svg-pubis-group">
                 <ellipse cx="145" cy="250" rx="23" ry="37" transform="rotate(-18 145 250)" fill="url(#grad-bone)" stroke="#64748b" stroke-width="1.8" />
                 <ellipse cx="145" cy="250" rx="10" ry="22" transform="rotate(-18 145 250)" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 2" />
@@ -1330,25 +1325,25 @@
                 <text id="lbl-enterocele" x="360" y="180" font-size="8.5" font-weight="700" fill="#9a3412" text-anchor="middle">Alça Intestinal</text>
               </g>
 
-              <!-- Reto e Canal Anal -->
+              <!-- Reto -->
               <path id="svg-rectum-wall" class="pelvis-anim" d="" fill="url(#grad-rectum-wall)" stroke="#57534e" stroke-width="2" />
               <path id="svg-rectum-lumen" class="pelvis-anim" d="" fill="url(#grad-rectum-lumen)" stroke="#a8a29e" stroke-width="1" />
               <text x="444" y="210" font-size="11" font-weight="700" fill="#44403c" text-anchor="middle">Reto</text>
 
-              <!-- Bexiga (Detrusor + Lúmen) e Uretra -->
+              <!-- Bexiga e Uretra -->
               <path id="svg-bladder-wall" class="pelvis-anim" d="" fill="url(#grad-bladder-wall)" stroke="#b45309" stroke-width="2" />
               <path id="svg-bladder-lumen" class="pelvis-anim" d="" fill="url(#grad-bladder-lumen)" stroke="#d97706" stroke-width="1" />
               <path id="svg-urethra" class="pelvis-anim" d="" fill="none" stroke="#d97706" stroke-width="7" stroke-linecap="round" />
               <path id="svg-urethra-lumen" class="pelvis-anim" d="" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round" />
               <text id="lbl-bladder" x="195" y="195" font-size="11" font-weight="700" fill="#78350f" text-anchor="middle">Bexiga</text>
 
-              <!-- Canal Vaginal, Pregas e Paredes -->
+              <!-- Canal Vaginal e Paredes -->
               <path id="svg-vagina-lumen" class="pelvis-anim" d="" fill="url(#grad-vagina-lumen)" />
               <path id="svg-vagina-rugae" class="pelvis-anim" d="" fill="none" stroke="#fda4af" stroke-width="1.5" stroke-dasharray="3 5" opacity="0.85" />
               <path id="svg-ant-wall" class="pelvis-anim" d="" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" />
               <path id="svg-post-wall" class="pelvis-anim" d="" fill="none" stroke="#ea580c" stroke-width="3.5" stroke-linecap="round" />
 
-              <!-- Útero (Miométrio + Cavidade Endometrial + Colo) -->
+              <!-- Útero -->
               <g id="svg-uterus-group" class="pelvis-anim">
                 <path id="svg-uterus-body" class="pelvis-anim" d="" fill="url(#grad-myometrium)" stroke="#9d174d" stroke-width="2" />
                 <path id="svg-endometrium" class="pelvis-anim" d="" fill="#fce7f3" stroke="#db2777" stroke-width="1" />
@@ -1386,7 +1381,7 @@
 
           <div class="explainer-bar">
             <span id="explainer-badge" class="badge badge-ant">Dica</span>
-            <p id="explainer-text">Passe o mouse ou clique em qualquer quadrado da grade POP-Q ao lado para destacar o ponto na pelve e ver o efeito biomecânico em tempo real.</p>
+            <p id="explainer-text">Clique em qualquer quadrado da grade POP-Q ao lado para destacar o ponto na pelve e ver o efeito biomecânico em tempo real.</p>
           </div>
         </div>
 
@@ -1437,8 +1432,8 @@
           <h3 id="builder-title" style="font-size: 15px; margin-bottom: 4px;"></h3>
           <p id="builder-desc" style="font-size: 13px; color: var(--text-body);"></p>
           <div style="display: flex; gap: 8px; margin-top: 14px;">
-            <button type="button" id="btn-validate-builder" class="btn btn-primary" style="flex: 1;">Validar Exame</button>
-            <button type="button" id="btn-next-builder" class="btn btn-secondary">Próximo →</button>
+            <button type="button" class="btn btn-primary" style="flex: 1;" onclick="window.validarConstrutor()">Validar Exame</button>
+            <button type="button" class="btn btn-secondary" onclick="window.proximoConstrutor()">Próximo →</button>
           </div>
           <div id="builder-feedback" class="feedback-box hidden"></div>
         </div>
@@ -1454,27 +1449,27 @@
           <div style="margin-top: 14px;">
             <label style="font-size: 12px; font-weight: 800; color: var(--text-body);">1. Qual o Estágio Global (ICS)?</label>
             <div class="quiz-btn-row-5" id="quiz-stage-btns">
-              <button type="button" class="choice-btn" data-stage="0">0</button>
-              <button type="button" class="choice-btn" data-stage="1">I</button>
-              <button type="button" class="choice-btn" data-stage="2">II</button>
-              <button type="button" class="choice-btn" data-stage="3">III</button>
-              <button type="button" class="choice-btn" data-stage="4">IV</button>
+              <button type="button" class="choice-btn" data-stage="0" onclick="window.selecionarEstagioQuiz(0, this)">0</button>
+              <button type="button" class="choice-btn" data-stage="1" onclick="window.selecionarEstagioQuiz(1, this)">I</button>
+              <button type="button" class="choice-btn" data-stage="2" onclick="window.selecionarEstagioQuiz(2, this)">II</button>
+              <button type="button" class="choice-btn" data-stage="3" onclick="window.selecionarEstagioQuiz(3, this)">III</button>
+              <button type="button" class="choice-btn" data-stage="4" onclick="window.selecionarEstagioQuiz(4, this)">IV</button>
             </div>
           </div>
 
           <div style="margin-top: 14px;">
             <label style="font-size: 12px; font-weight: 800; color: var(--text-body);">2. Manifestação Clínica Principal:</label>
             <div class="quiz-btn-row-2" id="quiz-comp-btns">
-              <button type="button" class="choice-btn" data-comp="Normal">Normal (Sem prolapso)</button>
-              <button type="button" class="choice-btn" data-comp="Anterior">Cistocele (Anterior)</button>
-              <button type="button" class="choice-btn" data-comp="Apical">Apical (Útero / Cúpula)</button>
-              <button type="button" class="choice-btn" data-comp="Posterior">Retocele (Posterior)</button>
+              <button type="button" class="choice-btn" data-comp="Normal" onclick="window.selecionarCompQuiz('Normal', this)">Normal (Sem prolapso)</button>
+              <button type="button" class="choice-btn" data-comp="Anterior" onclick="window.selecionarCompQuiz('Anterior', this)">Cistocele (Anterior)</button>
+              <button type="button" class="choice-btn" data-comp="Apical" onclick="window.selecionarCompQuiz('Apical', this)">Apical (Útero / Cúpula)</button>
+              <button type="button" class="choice-btn" data-comp="Posterior" onclick="window.selecionarCompQuiz('Posterior', this)">Retocele (Posterior)</button>
             </div>
           </div>
 
           <div style="display: flex; gap: 8px; margin-top: 14px;">
-            <button type="button" id="btn-submit-quiz" class="btn btn-primary btn-full">Confirmar Resposta</button>
-            <button type="button" id="btn-next-quiz" class="btn btn-blue btn-full hidden">Próximo Caso →</button>
+            <button type="button" id="btn-submit-quiz" class="btn btn-primary btn-full" onclick="window.confirmarQuiz()">Confirmar Resposta</button>
+            <button type="button" id="btn-next-quiz" class="btn btn-blue btn-full hidden" onclick="window.proximoQuiz()">Próximo Caso →</button>
           </div>
 
           <div id="quiz-feedback" class="feedback-box hidden"></div>
@@ -1488,7 +1483,7 @@
               <div class="card-sub">Valores em cm (validação automática ICS)</div>
             </div>
             <label id="hyst-toggle-wrap" class="hyst-toggle">
-              <input type="checkbox" id="chk-hyst" />
+              <input type="checkbox" id="chk-hyst" onchange="window.alternarHisterectomia(this.checked)" />
               <span>Paciente Histerectomizada</span>
             </label>
           </div>
@@ -1499,12 +1494,12 @@
         <div id="presets-card" class="card card-pad">
           <div style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">Presets Clínicos Rápidos</div>
           <div class="presets-grid">
-            <button type="button" class="preset-btn" data-preset="normal"><strong>Normal (Estágio 0)</strong><span>Suporte preservado</span></button>
-            <button type="button" class="preset-btn" data-preset="cistocele2"><strong>Cistocele Estágio II</strong><span>Ba +1, parede anterior</span></button>
-            <button type="button" class="preset-btn" data-preset="retocele2"><strong>Retocele Estágio II</strong><span>Bp +1, parede posterior</span></button>
-            <button type="button" class="preset-btn" data-preset="uterino3"><strong>Prolapso Uterino III</strong><span>C +4, D +1</span></button>
-            <button type="button" class="preset-btn" data-preset="alongamento"><strong>Alongamento de Colo</strong><span>C +1 com D −7</span></button>
-            <button type="button" class="preset-btn" data-preset="procidencia4"><strong>Eversão Total IV</strong><span>Procidência completa</span></button>
+            <button type="button" class="preset-btn" onclick="window.aplicarPreset('normal')"><strong>Normal (Estágio 0)</strong><span>Suporte preservado</span></button>
+            <button type="button" class="preset-btn" onclick="window.aplicarPreset('cistocele2')"><strong>Cistocele Estágio II</strong><span>Ba +1, parede anterior</span></button>
+            <button type="button" class="preset-btn" onclick="window.aplicarPreset('retocele2')"><strong>Retocele Estágio II</strong><span>Bp +1, parede posterior</span></button>
+            <button type="button" class="preset-btn" onclick="window.aplicarPreset('uterino3')"><strong>Prolapso Uterino III</strong><span>C +4, D +1</span></button>
+            <button type="button" class="preset-btn" onclick="window.aplicarPreset('alongamento')"><strong>Alongamento de Colo</strong><span>C +1 com D −7</span></button>
+            <button type="button" class="preset-btn" onclick="window.aplicarPreset('procidencia4')"><strong>Eversão Total IV</strong><span>Procidência completa</span></button>
           </div>
         </div>
       </div>
@@ -1514,11 +1509,11 @@
   <!-- =====================================================================
        MODAL: COLA POP-Q (REFERÊNCIA RÁPIDA)
        ===================================================================== -->
-  <div id="cheatsheet-modal" class="modal-overlay hidden">
+  <div id="cheatsheet-modal" class="modal-overlay hidden" onclick="if (event.target === this) window.fecharCola();">
     <div class="cheat-card" role="dialog" aria-modal="true" aria-labelledby="cheat-title">
       <div class="card-header">
         <div id="cheat-title" class="card-title" style="color: var(--primary);">📋 Cola Rápida — Classificação POP-Q (ICS)</div>
-        <button type="button" id="btn-close-cheat" class="btn btn-secondary btn-sm">✕ Fechar</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.fecharCola()">✕ Fechar</button>
       </div>
       <div class="card-pad" style="font-size: 13px; color: var(--text-body);">
         <div style="background: var(--med-soft); border: 1px solid var(--med-border); padding: 10px 12px; border-radius: 10px; color: #115e59;">
@@ -1544,301 +1539,319 @@
   </div>
 
   <!-- =====================================================================
-       JAVASCRIPT VANILLA PURO (SEM MODULE, INICIALIZAÇÃO SEGURA)
+       JAVASCRIPT VANILLA GLOBAL (100% COMPATÍVEL COM GITHUB PAGES & MOBILE)
        ===================================================================== -->
   <script>
-    (function () {
-      'use strict';
+    // =======================================================================
+    // 1. BASE DIDÁTICA DOS 9 QUADRADOS & PRESETS
+    // =======================================================================
+    var POPQ_DOCS = {
+      Aa: {
+        name: 'Ponto Aa (Parede Anterior Distal)',
+        comp: 'Anterior',
+        badgeClass: 'badge-ant',
+        range: '−3 cm a +3 cm',
+        what: 'Localizado na linha média da parede vaginal anterior, a 3 cm proximais ao meato uretral externo (junção uretrovesical).',
+        effect: 'Ao aumentar Aa, a uretra proximal e a base da bexiga descem em direção ao introito vaginal.',
+        tip: 'Como fica fixo a 3 cm do meato, Aa NUNCA pode ser menor que −3 cm nem maior que +3 cm.'
+      },
+      Ba: {
+        name: 'Ponto Ba (Parede Anterior Máxima)',
+        comp: 'Anterior',
+        badgeClass: 'badge-ant',
+        range: '−3 cm a +tvl',
+        what: 'Posição mais distal (mais prolapsada) de qualquer parte da parede vaginal anterior entre Aa e o fórnice anterior (ou cúpula).',
+        effect: 'Ao aumentar Ba, a bexiga hernia progressivamente pela parede anterior, formando a cistocele.',
+        tip: 'Por definição matemática, Ba é sempre maior ou igual a Aa (Ba ≥ Aa).'
+      },
+      C: {
+        name: 'Ponto C (Colo Uterino ou Cúpula)',
+        comp: 'Apical',
+        badgeClass: 'badge-api',
+        range: '−tvl a +tvl',
+        what: 'Borda mais distal do colo uterino (cérvice) ou a cicatriz da cúpula vaginal em pacientes histerectomizadas.',
+        effect: 'Ao aumentar C, o útero (ou cúpula) desce pelo canal vaginal. Se D permanecer alto, o colo se alonga.',
+        tip: 'Compare sempre C com D: C baixo (+1) com D alto (−7) indica Alongamento Hipertrófico do Colo.'
+      },
+      gh: {
+        name: 'Hiato Genital (gh)',
+        comp: 'Medida',
+        badgeClass: 'badge-med',
+        range: 'Sempre positivo (1 a 8 cm)',
+        what: 'Distância do meio do meato uretral externo até a linha média posterior do hímen (fúrcula).',
+        effect: 'Ao aumentar gh, o introito vaginal alarga-se, refletindo fraqueza ou avulsão do músculo levantador do ânus.',
+        tip: 'Hiato genital amplo (≥ 6 cm) favorece expulsão recorrente de pessários vaginais.'
+      },
+      pb: {
+        name: 'Corpo Perineal (pb)',
+        comp: 'Medida',
+        badgeClass: 'badge-med',
+        range: 'Sempre positivo (1 a 6 cm)',
+        what: 'Distância da margem posterior do hiato genital até o centro da abertura anal.',
+        effect: 'Ao diminuir pb, o suporte fibromuscular entre vagina e ânus (Nível III) encurta-se, predispondo à retocele.',
+        tip: 'Junto com gh e tvl, nunca recebe sinal negativo.'
+      },
+      tvl: {
+        name: 'Comprimento Vaginal Total (tvl)',
+        comp: 'Medida',
+        badgeClass: 'badge-med',
+        range: 'Sempre positivo (4 a 12 cm)',
+        what: 'Maior profundidade da vagina quando o ponto C ou D está totalmente reduzido à sua posição anatômica.',
+        effect: 'Define o limite máximo de descida dos pontos Ba, Bp, C e D e o corte do Estágio IV: +(tvl − 2) cm.',
+        tip: 'É a ÚNICA medida do POP-Q obtida em REPOUSO (sem manobra de Valsalva).'
+      },
+      Ap: {
+        name: 'Ponto Ap (Parede Posterior Distal)',
+        comp: 'Posterior',
+        badgeClass: 'badge-pos',
+        range: '−3 cm a +3 cm',
+        what: 'Localizado na linha média da parede vaginal posterior, 3 cm proximal ao hímen.',
+        effect: 'Ao aumentar Ap, a porção distal do reto abaula em direção ao introito (retocele distal).',
+        tip: 'Assim como Aa, o ponto Ap só varia entre −3 cm e +3 cm.'
+      },
+      Bp: {
+        name: 'Ponto Bp (Parede Posterior Máxima)',
+        comp: 'Posterior',
+        badgeClass: 'badge-pos',
+        range: '−3 cm a +tvl',
+        what: 'Posição mais distal de qualquer segmento da parede vaginal posterior entre Ap e o fórnice posterior.',
+        effect: 'Ao aumentar Bp, o reto hernia acentuadamente (retocele) e alças intestinais podem insinuar-se superiormente.',
+        tip: 'Sempre Bp ≥ Ap. Na ausência de prolapso posterior, Bp = −3 cm.'
+      },
+      D: {
+        name: 'Ponto D (Fórnice Posterior)',
+        comp: 'Apical',
+        badgeClass: 'badge-api',
+        range: '−tvl a +tvl (omitido na histerectomia)',
+        what: 'Localização do fundo de saco de Douglas, onde os ligamentos uterossacros se inserem no colo posterior.',
+        effect: 'Ao aumentar D, os ligamentos uterossacros estiram-se e o fundo de saco desce (prolapso apical / enterocele).',
+        tip: 'Em pacientes submetidas à histerectomia total, o ponto D NÃO existe e deve ser omitido (N/A).'
+      }
+    };
 
-      // =====================================================================
-      // 1. BASE DIDÁTICA DOS 9 QUADRADOS
-      // =====================================================================
-      var POPQ_DOCS = {
-        Aa: {
-          name: 'Ponto Aa (Parede Anterior Distal)',
-          comp: 'Anterior',
-          badgeClass: 'badge-ant',
-          range: '−3 cm a +3 cm',
-          what: 'Localizado na linha média da parede vaginal anterior, a 3 cm proximais ao meato uretral externo (junção uretrovesical).',
-          effect: 'Ao aumentar Aa, a uretra proximal e a base da bexiga descem em direção ao introito vaginal.',
-          tip: 'Como fica fixo a 3 cm do meato, Aa NUNCA pode ser menor que −3 cm nem maior que +3 cm.'
-        },
-        Ba: {
-          name: 'Ponto Ba (Parede Anterior Máxima)',
-          comp: 'Anterior',
-          badgeClass: 'badge-ant',
-          range: '−3 cm a +tvl',
-          what: 'Posição mais distal (mais prolapsada) de qualquer parte da parede vaginal anterior entre Aa e o fórnice anterior (ou cúpula).',
-          effect: 'Ao aumentar Ba, a bexiga hernia progressivamente pela parede anterior, formando a cistocele.',
-          tip: 'Por definição matemática, Ba é sempre maior ou igual a Aa (Ba ≥ Aa).'
-        },
-        C: {
-          name: 'Ponto C (Colo Uterino ou Cúpula)',
-          comp: 'Apical',
-          badgeClass: 'badge-api',
-          range: '−tvl a +tvl',
-          what: 'Borda mais distal do colo uterino (cérvice) ou a cicatriz da cúpula vaginal em pacientes histerectomizadas.',
-          effect: 'Ao aumentar C, o útero (ou cúpula) desce pelo canal vaginal. Se D permanecer alto, o colo se alonga.',
-          tip: 'Compare sempre C com D: C baixo (+1) com D alto (−7) indica Alongamento Hipertrófico do Colo.'
-        },
-        gh: {
-          name: 'Hiato Genital (gh)',
-          comp: 'Medida',
-          badgeClass: 'badge-med',
-          range: 'Sempre positivo (1 a 8 cm)',
-          what: 'Distância do meio do meato uretral externo até a linha média posterior do hímen (fúrcula).',
-          effect: 'Ao aumentar gh, o introito vaginal alarga-se, refletindo fraqueza ou avulsão do músculo levantador do ânus.',
-          tip: 'Hiato genital amplo (≥ 6 cm) favorece expulsão recorrente de pessários vaginais.'
-        },
-        pb: {
-          name: 'Corpo Perineal (pb)',
-          comp: 'Medida',
-          badgeClass: 'badge-med',
-          range: 'Sempre positivo (1 a 6 cm)',
-          what: 'Distância da margem posterior do hiato genital até o centro da abertura anal.',
-          effect: 'Ao diminuir pb, o suporte fibromuscular entre vagina e ânus (Nível III) encurta-se, predispondo à retocele.',
-          tip: 'Junto com gh e tvl, nunca recebe sinal negativo.'
-        },
-        tvl: {
-          name: 'Comprimento Vaginal Total (tvl)',
-          comp: 'Medida',
-          badgeClass: 'badge-med',
-          range: 'Sempre positivo (6 a 12 cm)',
-          what: 'Maior profundidade da vagina quando o ponto C ou D está totalmente reduzido à sua posição anatômica.',
-          effect: 'Define o limite máximo de descida dos pontos Ba, Bp, C e D e o corte do Estágio IV: +(tvl − 2) cm.',
-          tip: 'É a ÚNICA medida do POP-Q obtida em REPOUSO (sem manobra de Valsalva).'
-        },
-        Ap: {
-          name: 'Ponto Ap (Parede Posterior Distal)',
-          comp: 'Posterior',
-          badgeClass: 'badge-pos',
-          range: '−3 cm a +3 cm',
-          what: 'Localizado na linha média da parede vaginal posterior, 3 cm proximal ao hímen.',
-          effect: 'Ao aumentar Ap, a porção distal do reto abaula em direção ao introito (retocele distal).',
-          tip: 'Assim como Aa, o ponto Ap só varia entre −3 cm e +3 cm.'
-        },
-        Bp: {
-          name: 'Ponto Bp (Parede Posterior Máxima)',
-          comp: 'Posterior',
-          badgeClass: 'badge-pos',
-          range: '−3 cm a +tvl',
-          what: 'Posição mais distal de qualquer segmento da parede vaginal posterior entre Ap e o fórnice posterior.',
-          effect: 'Ao aumentar Bp, o reto hernia acentuadamente (retocele) e alças intestinais podem insinuar-se superiormente.',
-          tip: 'Sempre Bp ≥ Ap. Na ausência de prolapso posterior, Bp = −3 cm.'
-        },
-        D: {
-          name: 'Ponto D (Fórnice Posterior)',
-          comp: 'Apical',
-          badgeClass: 'badge-api',
-          range: '−tvl a +tvl (omitido na histerectomia)',
-          what: 'Localização do fundo de saco de Douglas, onde os ligamentos uterossacros se inserem no colo posterior.',
-          effect: 'Ao aumentar D, os ligamentos uterossacros estiram-se e o fundo de saco desce (prolapso apical / enterocele).',
-          tip: 'Em pacientes submetidas à histerectomia total, o ponto D NÃO existe e deve ser omitido (—).'
+    var PRESETS = {
+      normal:       { Aa: -3, Ba: -3, C: -8, gh: 3, pb: 3, tvl: 9, Ap: -3, Bp: -3, D: -9, hysterectomized: false },
+      cistocele2:   { Aa: 0,  Ba: 1,  C: -6, gh: 4, pb: 3, tvl: 9, Ap: -3, Bp: -3, D: -8, hysterectomized: false },
+      retocele2:    { Aa: -3, Ba: -3, C: -7, gh: 4, pb: 2, tvl: 9, Ap: 0,  Bp: 1,  D: -8, hysterectomized: false },
+      uterino3:     { Aa: 1,  Ba: 2,  C: 4,  gh: 5, pb: 2, tvl: 9, Ap: -1, Bp: -1, D: 1,  hysterectomized: false },
+      alongamento:  { Aa: 0,  Ba: 1,  C: 1,  gh: 4, pb: 3, tvl: 9, Ap: -2, Bp: -2, D: -7, hysterectomized: false },
+      procidencia4: { Aa: 3,  Ba: 7,  C: 8,  gh: 7, pb: 2, tvl: 9, Ap: 3,  Bp: 7,  D: 6,  hysterectomized: false },
+      cupula3:      { Aa: 1,  Ba: 2,  C: 4,  gh: 5, pb: 2, tvl: 8, Ap: -1, Bp: -1, D: -8, hysterectomized: true  }
+    };
+
+    var QUIZ_CASES = [
+      { v: 'Paciente de 27 anos, nulípara, exame ginecológico de rotina sem queixas pélvicas.', s: PRESETS.normal },
+      { v: 'Paciente de 56 anos, G3P3, refere sensação de "bola na vagina" ao final do dia e jato urinário fraco.', s: PRESETS.cistocele2 },
+      { v: 'Paciente de 63 anos, G4P4, relata abaulamento posterior e necessidade de compressão digital para evacuar (splinting).', s: PRESETS.retocele2 },
+      { v: 'Paciente de 68 anos, G5P5, apresenta exteriorização evidente do colo uterino além do introito vaginal.', s: PRESETS.uterino3 },
+      { v: 'Paciente de 77 anos, G6P6, com eversão completa do trato genital inferior e úlcera trófica em colo.', s: PRESETS.procidencia4 },
+      { v: 'Paciente de 61 anos, histerectomizada há 10 anos por miomatose, refere abaulamento progressivo aos esforços.', s: PRESETS.cupula3 },
+      { v: 'Paciente de 60 anos, G3P3, colo visível no introito (C +1), mas com fórnice posterior bem elevado (D −7).', s: PRESETS.alongamento }
+    ];
+
+    var BUILDER_CHALLENGES = [
+      {
+        title: 'Cistocele Estágio II sem prolapso apical',
+        desc: 'Construa uma Cistocele Estágio II isolada (Aa/Ba entre −1 e +1 cm), mantendo o compartimento apical e posterior em Estágio 0 ou I.',
+        validate: function (s, c) {
+          var ok = c.globalStage === 2 && c.compStages.anterior === 2 && c.compStages.apical <= 1 && c.compStages.posterior <= 1;
+          return { ok: ok, msg: ok ? 'Perfeito! Cistocele Estágio II isolada corretamente reproduzida.' : 'Ajuste Aa/Ba para ficarem entre −1 e +1 cm, mantendo C, D, Ap e Bp em Estágio 0 ou I.' };
         }
+      },
+      {
+        title: 'Alongamento Hipertrófico do Colo',
+        desc: 'Simule um colo alongado no introito (C entre −1 e +1 cm) com ligamentos uterossacros preservados (ponto D ≤ −6 cm). Não marque histerectomizada.',
+        validate: function (s) {
+          var ok = !s.hysterectomized && s.C >= -1 && s.C <= 1 && s.D <= -6;
+          return { ok: ok, msg: ok ? 'Excelente! A dissociação entre C e D caracteriza o alongamento hipertrófico do colo.' : 'Desmarque Histerectomizada, deixe C entre −1 e +1 cm e D ≤ −6 cm.' };
+        }
+      },
+      {
+        title: 'Eversão Total Estágio IV (Pós-Histerectomia)',
+        desc: 'Ative "Paciente Histerectomizada", ajuste tvl = 8 cm e construa uma Eversão Total de Cúpula Estágio IV (C ≥ +6 cm).',
+        validate: function (s, c) {
+          var ok = s.hysterectomized && s.tvl === 8 && c.globalStage === 4 && s.C >= 6;
+          return { ok: ok, msg: ok ? 'Brilhante! Com tvl = 8 cm, o corte do Estágio IV é +(8 − 2) = +6 cm e D fica omitido.' : 'Marque Histerectomizada, coloque tvl = 8 cm e C ≥ +6 cm.' };
+        }
+      },
+      {
+        title: 'Retocele Estágio III Isolada',
+        desc: 'Monte uma Retocele Estágio III (Bp > +1 cm e < tvl − 2), mantendo parede anterior e ápice em Estágio 0 ou I.',
+        validate: function (s, c) {
+          var ok = c.globalStage === 3 && c.compStages.posterior === 3 && c.compStages.anterior <= 1 && c.compStages.apical <= 1;
+          return { ok: ok, msg: ok ? 'Correto! Retocele Estágio III isolada validada.' : 'Coloque Bp > +1 cm (e menor que tvl − 2), mantendo anterior e apical ≤ Estágio I.' };
+        }
+      },
+      {
+        title: 'Prolapso Uterino Estágio III',
+        desc: 'Paciente com útero preservado e falha real do Nível I: coloque C em Estágio III (> +1 cm e < tvl − 2) e desça o ponto D para ≥ −1 cm.',
+        validate: function (s, c) {
+          var ok = !s.hysterectomized && c.compStages.apical === 3 && s.C > 1 && s.D >= -1;
+          return { ok: ok, msg: ok ? 'Muito bem! A descida conjunta de C e D confirma prolapso uterino verdadeiro.' : 'Desmarque Histerectomizada, deixe C em Estágio III e D ≥ −1 cm.' };
+        }
+      },
+      {
+        title: 'Exame Normal (Estágio 0)',
+        desc: 'Configure todos os pontos para preencher estritamente os critérios de Estágio 0 da ICS.',
+        validate: function (s, c) {
+          var ok = c.globalStage === 0;
+          return { ok: ok, msg: ok ? 'Exato! Aa, Ba, Ap, Bp em −3 cm e C/D ≤ −(tvl − 2) cm.' : 'Para Estágio 0, Aa, Ba, Ap e Bp devem ser −3 cm e C/D ≤ −(tvl − 2) cm.' };
+        }
+      }
+    ];
+
+    var GRID_CELLS = [
+      { key: 'Aa',  label: 'Aa',  sub: 'Ant. distal',  color: '#2563eb', min: function () { return -3; }, max: function () { return 3; } },
+      { key: 'Ba',  label: 'Ba',  sub: 'Ant. máx.',    color: '#1d4ed8', min: function () { return Math.max(-3, state.Aa); }, max: function () { return state.tvl; } },
+      { key: 'C',   label: 'C',   sub: 'Colo/Cúpula',  color: '#7c3aed', min: function () { return -state.tvl; }, max: function () { return state.tvl; } },
+      { key: 'gh',  label: 'gh',  sub: 'Hiato gen.',   color: '#0d9488', min: function () { return 1; }, max: function () { return 8; } },
+      { key: 'pb',  label: 'pb',  sub: 'Corpo perin.', color: '#0d9488', min: function () { return 1; }, max: function () { return 6; } },
+      { key: 'tvl', label: 'tvl', sub: 'Comp. vag.',   color: '#0f766e', min: function () { return 4; }, max: function () { return 12; } },
+      { key: 'Ap',  label: 'Ap',  sub: 'Post. distal', color: '#ea580c', min: function () { return -3; }, max: function () { return 3; } },
+      { key: 'Bp',  label: 'Bp',  sub: 'Post. máx.',   color: '#c2410c', min: function () { return Math.max(-3, state.Ap); }, max: function () { return state.tvl; } },
+      { key: 'D',   label: 'D',   sub: 'Fórnice post.',color: '#6d28d9', min: function () { return -state.tvl; }, max: function () { return state.tvl; } }
+    ];
+
+    // =======================================================================
+    // 2. ESTADO GLOBAL
+    // =======================================================================
+    var state = {
+      Aa: -3, Ba: -3, C: -8, gh: 3, pb: 3, tvl: 9, Ap: -3, Bp: -3, D: -9, hysterectomized: false
+    };
+    var currentMode = 'lab';
+    var activeTutModule = 1;
+    var selectedTutKey = 'Aa';
+    var highlightedKey = null;
+    var showLabels = true;
+    var xp = 0;
+    var streak = 0;
+    var builderIndex = 0;
+    var builderSolved = {};
+    var quizIndex = 0;
+    var quizState = { selectedStage: null, selectedComp: null, answered: false, expectedStage: 0, expectedComp: 'Normal' };
+
+    // =======================================================================
+    // 3. UTILITÁRIOS E CÁLCULO ICS
+    // =======================================================================
+    function byId(id) { return document.getElementById(id); }
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function toRoman(n) { return ['0', 'I', 'II', 'III', 'IV'][n] || '0'; }
+    function fmtCm(v) { return v > 0 ? '+' + v : (v < 0 ? '−' + Math.abs(v) : '0'); }
+
+    function copyStateFrom(src) {
+      state.Aa = src.Aa;
+      state.Ba = src.Ba;
+      state.C  = src.C;
+      state.gh = src.gh;
+      state.pb = src.pb;
+      state.tvl = src.tvl;
+      state.Ap = src.Ap;
+      state.Bp = src.Bp;
+      state.D  = src.D;
+      state.hysterectomized = !!src.hysterectomized;
+    }
+
+    function enforceConstraints(changedKey) {
+      state.tvl = clamp(state.tvl, 4, 12);
+      state.gh  = clamp(state.gh, 1, 8);
+      state.pb  = clamp(state.pb, 1, 6);
+      state.Aa  = clamp(state.Aa, -3, 3);
+      state.Ap  = clamp(state.Ap, -3, 3);
+
+      if (changedKey === 'Aa' && state.Ba < state.Aa) state.Ba = state.Aa;
+      state.Ba = clamp(state.Ba, Math.max(-3, state.Aa), state.tvl);
+
+      if (changedKey === 'Ap' && state.Bp < state.Ap) state.Bp = state.Ap;
+      state.Bp = clamp(state.Bp, Math.max(-3, state.Ap), state.tvl);
+
+      state.C = clamp(state.C, -state.tvl, state.tvl);
+      state.D = clamp(state.D, -state.tvl, state.tvl);
+    }
+
+    function stageFromMax(maxVal, tvl, isZero) {
+      if (isZero) return 0;
+      if (maxVal < -1) return 1;
+      if (maxVal <= 1) return 2;
+      if (maxVal < (tvl - 2)) return 3;
+      return 4;
+    }
+
+    function calculatePOPQ(s) {
+      var antMax = Math.max(s.Aa, s.Ba);
+      var posMax = Math.max(s.Ap, s.Bp);
+      var apiMax = s.hysterectomized ? s.C : Math.max(s.C, s.D);
+
+      var antZero = (s.Aa === -3 && s.Ba === -3);
+      var posZero = (s.Ap === -3 && s.Bp === -3);
+      var apiZero = s.hysterectomized
+        ? (s.C <= -(s.tvl - 2))
+        : (s.C <= -(s.tvl - 2) && s.D <= -(s.tvl - 2));
+
+      var compStages = {
+        anterior:  stageFromMax(antMax, s.tvl, antZero),
+        apical:    stageFromMax(apiMax, s.tvl, apiZero),
+        posterior: stageFromMax(posMax, s.tvl, posZero)
       };
 
-      var PRESETS = {
-        normal:       { Aa: -3, Ba: -3, C: -8, gh: 3, pb: 3, tvl: 9, Ap: -3, Bp: -3, D: -9, hysterectomized: false },
-        cistocele2:   { Aa: 0,  Ba: 1,  C: -6, gh: 4, pb: 3, tvl: 9, Ap: -3, Bp: -3, D: -8, hysterectomized: false },
-        retocele2:    { Aa: -3, Ba: -3, C: -7, gh: 4, pb: 2, tvl: 9, Ap: 0,  Bp: 1,  D: -8, hysterectomized: false },
-        uterino3:     { Aa: 1,  Ba: 2,  C: 4,  gh: 5, pb: 2, tvl: 9, Ap: -1, Bp: -1, D: 1,  hysterectomized: false },
-        alongamento:  { Aa: 0,  Ba: 1,  C: 1,  gh: 4, pb: 3, tvl: 9, Ap: -2, Bp: -2, D: -7, hysterectomized: false },
-        procidencia4: { Aa: 3,  Ba: 7,  C: 8,  gh: 7, pb: 2, tvl: 9, Ap: 3,  Bp: 7,  D: 6,  hysterectomized: false },
-        cupula3:      { Aa: 1,  Ba: 2,  C: 4,  gh: 5, pb: 2, tvl: 8, Ap: -1, Bp: -1, D: -8, hysterectomized: true  }
+      var globalZero = antZero && posZero && apiZero;
+      var globalMax = Math.max(antMax, apiMax, posMax);
+      var globalStage = stageFromMax(globalMax, s.tvl, globalZero);
+
+      var predominant = 'Normal';
+      if (globalStage > 0) {
+        if (apiMax >= antMax && apiMax >= posMax) predominant = 'Apical';
+        else if (antMax >= posMax) predominant = 'Anterior';
+        else predominant = 'Posterior';
+      }
+
+      var isElongation = !s.hysterectomized && (s.C - s.D >= 4) && (s.D <= -4) && (s.C >= -1);
+      var hasEnteroceleSign = (!s.hysterectomized && s.D >= -1) || (s.hysterectomized && s.C >= 1 && s.Bp >= 2);
+      var diagnoses = [];
+
+      if (globalStage === 0) {
+        diagnoses.push('Suporte Anatômico Normal');
+      } else if (globalStage === 4 && compStages.apical === 4) {
+        diagnoses.push(s.hysterectomized ? 'Eversão Total de Cúpula Vaginal' : 'Procidência Uterina Total');
+      } else {
+        if (compStages.anterior >= 2 || (globalStage === 1 && compStages.anterior === 1)) {
+          diagnoses.push('Cistocele (Est. ' + toRoman(compStages.anterior) + ')');
+        }
+        if (isElongation) {
+          diagnoses.push('Alongamento Hipertrófico do Colo');
+        } else if (compStages.apical >= 2 || (globalStage === 1 && compStages.apical === 1)) {
+          diagnoses.push(s.hysterectomized ? 'Prolapso de Cúpula (Est. ' + toRoman(compStages.apical) + ')' : 'Prolapso Uterino (Est. ' + toRoman(compStages.apical) + ')');
+        }
+        if (compStages.posterior >= 2 || (globalStage === 1 && compStages.posterior === 1)) {
+          diagnoses.push('Retocele (Est. ' + toRoman(compStages.posterior) + ')');
+        }
+      }
+
+      return {
+        globalStage: globalStage,
+        globalMax: globalMax,
+        compStages: compStages,
+        predominant: predominant,
+        isElongation: isElongation,
+        hasEnteroceleSign: hasEnteroceleSign,
+        diagnosisText: diagnoses.join(' + ')
       };
+    }
 
-      var QUIZ_CASES = [
-        { v: 'Paciente de 27 anos, nulípara, exame ginecológico de rotina sem queixas pélvicas.', s: PRESETS.normal },
-        { v: 'Paciente de 56 anos, G3P3, refere sensação de "bola na vagina" ao final do dia e jato urinário fraco.', s: PRESETS.cistocele2 },
-        { v: 'Paciente de 63 anos, G4P4, relata abaulamento posterior e necessidade de compressão digital para evacuar (splinting).', s: PRESETS.retocele2 },
-        { v: 'Paciente de 68 anos, G5P5, apresenta exteriorização evidente do colo uterino além do introito vaginal.', s: PRESETS.uterino3 },
-        { v: 'Paciente de 77 anos, G6P6, com eversão completa do trato genital inferior e úlcera trófica em colo.', s: PRESETS.procidencia4 },
-        { v: 'Paciente de 61 anos, histerectomizada há 10 anos por miomatose, refere abaulamento progressivo aos esforços.', s: PRESETS.cupula3 },
-        { v: 'Paciente de 60 anos, G3P3, colo visível no introito (C +1), mas com fórnice posterior bem elevado (D −7).', s: PRESETS.alongamento }
-      ];
+    // =======================================================================
+    // 4. RENDERIZAÇÃO DA PELVE SVG (PROTEGIDA COM TRY/CATCH)
+    // =======================================================================
+    var HYMEN_Y = 300;
+    var PX_PER_CM = 16.5;
+    function cmToY(cm) { return HYMEN_Y + cm * PX_PER_CM; }
 
-      var BUILDER_CHALLENGES = [
-        {
-          title: 'Cistocele Estágio II sem prolapso apical',
-          desc: 'Construa uma Cistocele Estágio II isolada (Aa/Ba entre −1 e +1 cm), mantendo o compartimento apical e posterior em Estágio 0 ou I.',
-          validate: function (s, c) {
-            var ok = c.globalStage === 2 && c.compStages.anterior === 2 && c.compStages.apical <= 1 && c.compStages.posterior <= 1;
-            return { ok: ok, msg: ok ? 'Perfeito! Cistocele Estágio II isolada corretamente reproduzida.' : 'Ajuste Aa/Ba para ficarem entre −1 e +1 cm, mantendo C, D, Ap e Bp em Estágio 0 ou I.' };
-          }
-        },
-        {
-          title: 'Alongamento Hipertrófico do Colo',
-          desc: 'Simule um colo alongado no introito (C entre −1 e +1 cm) com ligamentos uterossacros preservados (ponto D ≤ −6 cm). Não marque histerectomizada.',
-          validate: function (s) {
-            var ok = !s.hysterectomized && s.C >= -1 && s.C <= 1 && s.D <= -6;
-            return { ok: ok, msg: ok ? 'Excelente! A dissociação entre C e D caracteriza o alongamento hipertrófico do colo.' : 'Desmarque Histerectomizada, deixe C entre −1 e +1 cm e D ≤ −6 cm.' };
-          }
-        },
-        {
-          title: 'Eversão Total Estágio IV (Pós-Histerectomia)',
-          desc: 'Ative "Paciente Histerectomizada", ajuste tvl = 8 cm e construa uma Eversão Total de Cúpula Estágio IV (C ≥ +6 cm).',
-          validate: function (s, c) {
-            var ok = s.hysterectomized && s.tvl === 8 && c.globalStage === 4 && s.C >= 6;
-            return { ok: ok, msg: ok ? 'Brilhante! Com tvl = 8 cm, o corte do Estágio IV é +(8 − 2) = +6 cm e D fica omitido.' : 'Marque Histerectomizada, coloque tvl = 8 cm e C ≥ +6 cm.' };
-          }
-        },
-        {
-          title: 'Retocele Estágio III Isolada',
-          desc: 'Monte uma Retocele Estágio III (Bp > +1 cm e < tvl − 2), mantendo parede anterior e ápice em Estágio 0 ou I.',
-          validate: function (s, c) {
-            var ok = c.globalStage === 3 && c.compStages.posterior === 3 && c.compStages.anterior <= 1 && c.compStages.apical <= 1;
-            return { ok: ok, msg: ok ? 'Correto! Retocele Estágio III isolada validada.' : 'Coloque Bp > +1 cm (e menor que tvl − 2), mantendo anterior e apical ≤ Estágio I.' };
-          }
-        },
-        {
-          title: 'Prolapso Uterino Estágio III',
-          desc: 'Paciente com útero preservado e falha real do Nível I: coloque C em Estágio III (> +1 cm e < tvl − 2) e desça o ponto D para ≥ −1 cm.',
-          validate: function (s, c) {
-            var ok = !s.hysterectomized && c.compStages.apical === 3 && s.C > 1 && s.D >= -1;
-            return { ok: ok, msg: ok ? 'Muito bem! A descida conjunta de C e D confirma prolapso uterino verdadeiro.' : 'Desmarque Histerectomizada, deixe C em Estágio III e D ≥ −1 cm.' };
-          }
-        },
-        {
-          title: 'Exame Normal (Estágio 0)',
-          desc: 'Configure todos os pontos para preencher estritamente os critérios de Estágio 0 da ICS.',
-          validate: function (s, c) {
-            var ok = c.globalStage === 0;
-            return { ok: ok, msg: ok ? 'Exato! Aa, Ba, Ap, Bp em −3 cm e C/D ≤ −(tvl − 2) cm.' : 'Para Estágio 0, Aa, Ba, Ap e Bp devem ser −3 cm e C/D ≤ −(tvl − 2) cm.' };
-          }
-        }
-      ];
+    function setAttr(id, attr, val) {
+      var el = byId(id);
+      if (el) el.setAttribute(attr, val);
+    }
 
-      var GRID_CELLS = [
-        { key: 'Aa',  label: 'Aa',  sub: 'Ant. distal',  color: '#2563eb', min: function () { return -3; }, max: function () { return 3; } },
-        { key: 'Ba',  label: 'Ba',  sub: 'Ant. máx.',    color: '#1d4ed8', min: function () { return Math.max(-3, state.Aa); }, max: function () { return state.tvl; } },
-        { key: 'C',   label: 'C',   sub: 'Colo/Cúpula',  color: '#7c3aed', min: function () { return -state.tvl; }, max: function () { return state.tvl; } },
-        { key: 'gh',  label: 'gh',  sub: 'Hiato gen.',   color: '#0d9488', min: function () { return 1; }, max: function () { return 8; } },
-        { key: 'pb',  label: 'pb',  sub: 'Corpo perin.', color: '#0d9488', min: function () { return 1; }, max: function () { return 6; } },
-        { key: 'tvl', label: 'tvl', sub: 'Comp. vag.',   color: '#0f766e', min: function () { return 6; }, max: function () { return 12; } },
-        { key: 'Ap',  label: 'Ap',  sub: 'Post. distal', color: '#ea580c', min: function () { return -3; }, max: function () { return 3; } },
-        { key: 'Bp',  label: 'Bp',  sub: 'Post. máx.',   color: '#c2410c', min: function () { return Math.max(-3, state.Ap); }, max: function () { return state.tvl; } },
-        { key: 'D',   label: 'D',   sub: 'Fórnice post.',color: '#6d28d9', min: function () { return -state.tvl; }, max: function () { return state.tvl; } }
-      ];
-
-      // =====================================================================
-      // 2. ESTADO GLOBAL
-      // =====================================================================
-      var state = Object.assign({}, PRESETS.normal);
-      var currentMode = 'lab';
-      var activeTutModule = 1;
-      var selectedTutKey = 'Aa';
-      var highlightedKey = null;
-      var showLabels = true;
-      var xp = 0;
-      var streak = 0;
-      var builderIndex = 0;
-      var builderSolved = {};
-      var quizIndex = 0;
-      var quizState = { selectedStage: null, selectedComp: null, answered: false, expectedStage: 0, expectedComp: 'Normal' };
-
-      // =====================================================================
-      // 3. UTILITÁRIOS E CÁLCULO ICS
-      // =====================================================================
-      function $(id) { return document.getElementById(id); }
-      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-      function toRoman(n) { return ['0', 'I', 'II', 'III', 'IV'][n] || '0'; }
-      function fmtCm(v) { return v > 0 ? '+' + v : (v < 0 ? '−' + Math.abs(v) : '0'); }
-
-      function enforceConstraints(changedKey) {
-        state.tvl = clamp(state.tvl, 6, 12);
-        state.gh  = clamp(state.gh, 1, 8);
-        state.pb  = clamp(state.pb, 1, 6);
-        state.Aa  = clamp(state.Aa, -3, 3);
-        state.Ap  = clamp(state.Ap, -3, 3);
-
-        if (changedKey === 'Aa' && state.Ba < state.Aa) state.Ba = state.Aa;
-        state.Ba = clamp(state.Ba, Math.max(-3, state.Aa), state.tvl);
-
-        if (changedKey === 'Ap' && state.Bp < state.Ap) state.Bp = state.Ap;
-        state.Bp = clamp(state.Bp, Math.max(-3, state.Ap), state.tvl);
-
-        state.C = clamp(state.C, -state.tvl, state.tvl);
-        state.D = clamp(state.D, -state.tvl, state.tvl);
-      }
-
-      function stageFromMax(maxVal, tvl, isZero) {
-        if (isZero) return 0;
-        if (maxVal < -1) return 1;
-        if (maxVal <= 1) return 2;
-        if (maxVal < (tvl - 2)) return 3;
-        return 4;
-      }
-
-      function calculatePOPQ(s) {
-        var antMax = Math.max(s.Aa, s.Ba);
-        var posMax = Math.max(s.Ap, s.Bp);
-        var apiMax = s.hysterectomized ? s.C : Math.max(s.C, s.D);
-
-        var antZero = (s.Aa === -3 && s.Ba === -3);
-        var posZero = (s.Ap === -3 && s.Bp === -3);
-        var apiZero = s.hysterectomized
-          ? (s.C <= -(s.tvl - 2))
-          : (s.C <= -(s.tvl - 2) && s.D <= -(s.tvl - 2));
-
-        var compStages = {
-          anterior:  stageFromMax(antMax, s.tvl, antZero),
-          apical:    stageFromMax(apiMax, s.tvl, apiZero),
-          posterior: stageFromMax(posMax, s.tvl, posZero)
-        };
-
-        var globalZero = antZero && posZero && apiZero;
-        var globalMax = Math.max(antMax, apiMax, posMax);
-        var globalStage = stageFromMax(globalMax, s.tvl, globalZero);
-
-        var predominant = 'Normal';
-        if (globalStage > 0) {
-          if (apiMax >= antMax && apiMax >= posMax) predominant = 'Apical';
-          else if (antMax >= posMax) predominant = 'Anterior';
-          else predominant = 'Posterior';
-        }
-
-        var isElongation = !s.hysterectomized && (s.C - s.D >= 4) && (s.D <= -4) && (s.C >= -1);
-        var hasEnteroceleSign = (!s.hysterectomized && s.D >= -1) || (s.hysterectomized && s.C >= 1 && s.Bp >= 2);
-        var diagnoses = [];
-
-        if (globalStage === 0) {
-          diagnoses.push('Suporte Anatômico Normal');
-        } else if (globalStage === 4 && compStages.apical === 4) {
-          diagnoses.push(s.hysterectomized ? 'Eversão Total de Cúpula Vaginal' : 'Procidência Uterina Total');
-        } else {
-          if (compStages.anterior >= 2 || (globalStage === 1 && compStages.anterior === 1)) {
-            diagnoses.push('Cistocele (Est. ' + toRoman(compStages.anterior) + ')');
-          }
-          if (isElongation) {
-            diagnoses.push('Alongamento Hipertrófico do Colo');
-          } else if (compStages.apical >= 2 || (globalStage === 1 && compStages.apical === 1)) {
-            diagnoses.push(s.hysterectomized ? 'Prolapso de Cúpula (Est. ' + toRoman(compStages.apical) + ')' : 'Prolapso Uterino (Est. ' + toRoman(compStages.apical) + ')');
-          }
-          if (compStages.posterior >= 2 || (globalStage === 1 && compStages.posterior === 1)) {
-            diagnoses.push('Retocele (Est. ' + toRoman(compStages.posterior) + ')');
-          }
-        }
-
-        return {
-          globalStage: globalStage,
-          globalMax: globalMax,
-          compStages: compStages,
-          predominant: predominant,
-          isElongation: isElongation,
-          hasEnteroceleSign: hasEnteroceleSign,
-          diagnosisText: diagnoses.join(' + ')
-        };
-      }
-
-      // =====================================================================
-      // 4. RENDERIZAÇÃO DO SVG ANATÔMICO DA PELVE
-      // =====================================================================
-      var HYMEN_Y = 300;
-      var PX_PER_CM = 16.5;
-      function cmToY(cm) { return HYMEN_Y + cm * PX_PER_CM; }
-
-      function buildRuler() {
-        var g = $('ruler-group');
+    function buildRuler() {
+      try {
+        var g = byId('ruler-group');
         if (!g) return;
         var html = '<line x1="62" y1="' + cmToY(-10) + '" x2="62" y2="' + cmToY(10) + '" stroke="#cbd5e1" stroke-width="1.5" />';
         html += '<text x="36" y="' + (cmToY(-10) - 8) + '" text-anchor="middle" font-size="8.5" fill="#059669">INTERNO (−)</text>';
@@ -1851,14 +1864,13 @@
           html += '<text x="48" y="' + (y + 3.5) + '" text-anchor="end" fill="' + color + '">' + fmtCm(cm) + '</text>';
         }
         g.innerHTML = html;
+      } catch (e) {
+        if (window.console && console.error) console.error(e);
       }
+    }
 
-      function setAttr(id, attr, val) {
-        var el = $(id);
-        if (el) el.setAttribute(attr, val);
-      }
-
-      function renderPelvisSVG() {
+    function renderPelvisSVG() {
+      try {
         var s = state;
         var yAa = cmToY(s.Aa), yBa = cmToY(s.Ba), yC = cmToY(s.C);
         var yD  = cmToY(s.hysterectomized ? s.C : s.D);
@@ -1881,13 +1893,11 @@
         var postTopX = s.hysterectomized ? xC + 16 : xD;
         var postTopY = s.hysterectomized ? Math.min(yC - 6, yBp - 10) : yD;
 
-        // Paredes vaginais e lúmen
         setAttr('svg-ant-wall', 'd', 'M ' + xIntroAnt + ' ' + HYMEN_Y + ' Q ' + xAa + ' ' + yAa + ' ' + xBa + ' ' + yBa + ' T ' + antTopX + ' ' + antTopY);
         setAttr('svg-post-wall', 'd', 'M ' + xIntroPos + ' ' + HYMEN_Y + ' Q ' + xAp + ' ' + yAp + ' ' + xBp + ' ' + yBp + ' T ' + postTopX + ' ' + postTopY);
         setAttr('svg-vagina-lumen', 'd', 'M ' + xIntroAnt + ' ' + HYMEN_Y + ' Q ' + xAa + ' ' + yAa + ' ' + xBa + ' ' + yBa + ' T ' + antTopX + ' ' + antTopY + ' L ' + postTopX + ' ' + postTopY + ' Q ' + xBp + ' ' + yBp + ' ' + xAp + ' ' + yAp + ' L ' + xIntroPos + ' ' + HYMEN_Y + ' Z');
         setAttr('svg-vagina-rugae', 'd', 'M ' + ((xIntroAnt + xIntroPos) / 2) + ' ' + (HYMEN_Y - 12) + ' Q ' + ((xBa + xBp) / 2) + ' ' + ((yBa + yBp) / 2) + ' ' + ((antTopX + postTopX) / 2) + ' ' + ((antTopY + postTopY) / 2 + 10));
 
-        // Bexiga e uretra
         var bladderDrop = Math.max(0, s.Ba + 3) * 10.5;
         var bTopY = 152 + bladderDrop * 0.42;
         var bBotY = Math.max(yBa + 6, 248);
@@ -1899,16 +1909,14 @@
         setAttr('svg-urethra', 'd', dUrethra);
         setAttr('svg-urethra-lumen', 'd', dUrethra);
 
-        // Ligamento Uterossacro
         var ligStartX = s.hysterectomized ? xC + 10 : xD;
         var ligStartY = s.hysterectomized ? yC - 8 : yD - 4;
         setAttr('svg-ligament-us', 'd', 'M ' + ligStartX + ' ' + ligStartY + ' Q ' + ((ligStartX + 478) / 2) + ' ' + (Math.min(ligStartY, 175) - 18) + ' 478 175');
         setAttr('lbl-ligament', 'x', (ligStartX + 478) / 2);
         setAttr('lbl-ligament', 'y', Math.min(ligStartY, 175) - 24);
 
-        // Útero ou Cúpula Vaginal
-        var uterusGroup = $('svg-uterus-group');
-        var cuffGroup = $('svg-cuff-group');
+        var uterusGroup = byId('svg-uterus-group');
+        var cuffGroup = byId('svg-cuff-group');
         if (s.hysterectomized) {
           if (uterusGroup) uterusGroup.style.opacity = '0';
           if (cuffGroup) cuffGroup.style.opacity = '1';
@@ -1929,9 +1937,8 @@
           setAttr('lbl-uterus', 'y', fundusY + 28);
         }
 
-        // Fundo de saco de Douglas & Enterocele
         setAttr('svg-douglas', 'd', 'M ' + postTopX + ' ' + postTopY + ' Q ' + (postTopX + 28) + ' ' + (postTopY + 16) + ' ' + (postTopX + 42) + ' ' + (postTopY - 30) + ' L ' + (postTopX + 12) + ' ' + (postTopY - 42) + ' Z');
-        var entGroup = $('svg-enterocele-group');
+        var entGroup = byId('svg-enterocele-group');
         var showEnt = ((!s.hysterectomized && s.D >= -2) || s.Bp >= 2);
         if (entGroup) entGroup.style.opacity = showEnt ? '0.92' : '0.18';
         var bowY = postTopY - 12 + (showEnt ? 14 : -10);
@@ -1940,25 +1947,22 @@
         setAttr('lbl-enterocele', 'x', bowX + 4);
         setAttr('lbl-enterocele', 'y', bowY + 26);
 
-        // Reto e corpo perineal
         var rectAntTopX = Math.max(postTopX + 22, 365);
         setAttr('svg-rectum-wall', 'd', 'M 455 82 Q 474 185 452 292 L 404 316 Q ' + (xAp + 14) + ' ' + yAp + ' ' + (xBp + 14) + ' ' + yBp + ' Q ' + rectAntTopX + ' ' + Math.min(yBp - 25, 175) + ' 414 82 Z');
         setAttr('svg-rectum-lumen', 'd', 'M 444 92 Q 460 185 440 286 L 412 308 Q ' + (xAp + 24) + ' ' + yAp + ' ' + (xBp + 24) + ' ' + yBp + ' Q ' + (rectAntTopX + 10) + ' ' + Math.min(yBp - 22, 180) + ' 424 92 Z');
         setAttr('svg-perineal-body', 'd', 'M ' + xIntroPos + ' ' + HYMEN_Y + ' L ' + (xIntroPos + pbPx) + ' ' + HYMEN_Y + ' L ' + (xIntroPos + pbPx - 8) + ' ' + (HYMEN_Y - 30) + ' Q ' + (xIntroPos + pbPx / 2) + ' ' + (HYMEN_Y - 36) + ' ' + (xIntroPos + 4) + ' ' + (HYMEN_Y - 22) + ' Z');
 
-        // Cotas de gh e pb
         var ghY = HYMEN_Y + 18;
         setAttr('bracket-gh', 'd', 'M ' + xIntroAnt + ' ' + (ghY - 5) + ' L ' + xIntroAnt + ' ' + ghY + ' L ' + (xIntroPos - 2) + ' ' + ghY + ' L ' + (xIntroPos - 2) + ' ' + (ghY - 5));
         setAttr('bracket-gh', 'stroke-width', highlightedKey === 'gh' ? '3.5' : '2');
         setAttr('txt-gh', 'x', (xIntroAnt + xIntroPos) / 2);
-        var txtGh = $('txt-gh'); if (txtGh) txtGh.textContent = 'gh: ' + s.gh + ' cm';
+        var txtGh = byId('txt-gh'); if (txtGh) txtGh.textContent = 'gh: ' + s.gh + ' cm';
 
         setAttr('bracket-pb', 'd', 'M ' + (xIntroPos + 2) + ' ' + (ghY - 5) + ' L ' + (xIntroPos + 2) + ' ' + ghY + ' L ' + (xIntroPos + pbPx) + ' ' + ghY + ' L ' + (xIntroPos + pbPx) + ' ' + (ghY - 5));
         setAttr('bracket-pb', 'stroke-width', highlightedKey === 'pb' ? '3.5' : '2');
         setAttr('txt-pb', 'x', xIntroPos + pbPx / 2 + 2);
-        var txtPb = $('txt-pb'); if (txtPb) txtPb.textContent = 'pb: ' + s.pb + ' cm';
+        var txtPb = byId('txt-pb'); if (txtPb) txtPb.textContent = 'pb: ' + s.pb + ' cm';
 
-        // Marcadores POP-Q
         var markers = [
           { id: 'Aa', x: xAa, y: yAa, color: '#2563eb' },
           { id: 'Ba', x: xBa, y: yBa, color: '#1d4ed8' },
@@ -1968,265 +1972,429 @@
         ];
         if (!s.hysterectomized) markers.push({ id: 'D', x: xD, y: yD, color: '#6d28d9' });
 
-        var mg = $('popq-markers');
+        var mg = byId('popq-markers');
         if (mg) {
           mg.innerHTML = markers.map(function (m) {
             var isH = (highlightedKey === m.id);
             var halo = isH ? '<circle cx="' + m.x + '" cy="' + m.y + '" r="16" fill="' + m.color + '" class="marker-halo" />' : '';
             if (!showLabels) {
-              return halo + '<circle cx="' + m.x + '" cy="' + m.y + '" r="' + (isH ? 7 : 5) + '" fill="' + m.color + '" stroke="#ffffff" stroke-width="1.8" />';
+              return halo + '<circle cx="' + m.x + '" cy="' + m.y + '" r="' + (isH ? 7 : 5) + '" fill="' + m.color + '" stroke="#ffffff" stroke-width="1.8" onclick="window.destacarPonto(\'' + m.id + '\')" style="cursor:pointer;" />';
             }
-            return '<g data-marker="' + m.id + '" style="cursor:pointer;">' + halo +
+            return '<g onclick="window.destacarPonto(\'' + m.id + '\')" style="cursor:pointer;">' + halo +
               '<circle cx="' + m.x + '" cy="' + m.y + '" r="' + (isH ? 13 : 11) + '" fill="' + m.color + '" stroke="#ffffff" stroke-width="2" />' +
               '<text x="' + m.x + '" y="' + (m.y + 3.5) + '" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">' + m.id + '</text></g>';
           }).join('');
         }
+      } catch (e) {
+        if (window.console && console.error) console.error('Erro ao renderizar pelve SVG:', e);
       }
+    }
 
-      // =====================================================================
-      // 5. DESTAQUE & GRADE 3x3
-      // =====================================================================
-      function highlightPoint(key) {
-        highlightedKey = key;
-        renderPelvisSVG();
-        var doc = POPQ_DOCS[key];
-        if (!doc) return;
-        var badge = $('explainer-badge');
-        var text = $('explainer-text');
-        if (badge) {
-          badge.className = 'badge ' + doc.badgeClass;
-          badge.textContent = key;
-        }
-        if (text) {
-          var valStr = (key === 'D' && state.hysterectomized)
-            ? 'Ausente (histerectomizada)'
-            : (['gh', 'pb', 'tvl'].indexOf(key) !== -1 ? state[key] : fmtCm(state[key])) + ' cm';
-          text.innerHTML = '<strong>' + doc.name + ' (' + valStr + '):</strong> ' + doc.effect;
-        }
+    // =======================================================================
+    // 5. GRADE 3x3 & DIAGNÓSTICO EM TEMPO REAL
+    // =======================================================================
+    function renderGrid() {
+      var container = byId('popq-grid-container');
+      if (!container) return;
+      var isReadOnly = (currentMode === 'quiz');
+
+      container.innerHTML = GRID_CELLS.map(function (cell) {
+        var isDDisabled = (cell.key === 'D' && state.hysterectomized);
+        var val = state[cell.key];
+        var displayVal = isDDisabled ? 'N/A' : (['gh', 'pb', 'tvl'].indexOf(cell.key) !== -1 ? String(val) : fmtCm(val));
+        var cls = 'popq-cell' + (isDDisabled ? ' disabled-cell' : (highlightedKey === cell.key ? ' active-cell' : ''));
+
+        var controls = (!isReadOnly && !isDDisabled)
+          ? '<div class="cell-btns">' +
+              '<button type="button" class="cell-step-btn" onclick="event.stopPropagation(); window.ajustarPonto(\'' + cell.key + '\', -1)">−</button>' +
+              '<button type="button" class="cell-step-btn" onclick="event.stopPropagation(); window.ajustarPonto(\'' + cell.key + '\', 1)">+</button>' +
+            '</div>' +
+            '<input type="range" class="cell-range" min="' + cell.min() + '" max="' + cell.max() + '" step="1" value="' + val + '" oninput="window.alterarRange(\'' + cell.key + '\', this.value)" onclick="event.stopPropagation()" />'
+          : '<div style="font-size:10px; color:var(--text-muted); margin-top:4px;">' + (isDDisabled ? 'Omitido' : 'cm') + '</div>';
+
+        return '<div class="' + cls + '" onclick="window.destacarPonto(\'' + cell.key + '\')">' +
+          '<div class="cell-head"><span class="cell-key" style="color:' + cell.color + ';">' + cell.label + '</span><span class="cell-sub">' + cell.sub + '</span></div>' +
+          '<div class="cell-val">' + displayVal + '</div>' +
+          controls +
+        '</div>';
+      }).join('');
+    }
+
+    function renderDiagnosisCard() {
+      var calc = calculatePOPQ(state);
+      var badge = byId('global-stage-badge');
+      if (badge) {
+        badge.textContent = 'Estágio ' + toRoman(calc.globalStage);
+        badge.className = 'stage-badge-lg st-' + calc.globalStage;
       }
+      var diagText = byId('clinical-diag-text');
+      if (diagText) diagText.textContent = calc.diagnosisText;
+      var maxPt = byId('max-point-text');
+      if (maxPt) maxPt.textContent = fmtCm(calc.globalMax) + ' cm';
 
-      function renderGrid() {
-        var container = $('popq-grid-container');
-        if (!container) return;
-        var isReadOnly = (currentMode === 'quiz');
+      var cAnt = byId('comp-ant-stage'); if (cAnt) cAnt.textContent = 'Estágio ' + toRoman(calc.compStages.anterior);
+      var cApi = byId('comp-api-stage'); if (cApi) cApi.textContent = 'Estágio ' + toRoman(calc.compStages.apical);
+      var cPos = byId('comp-pos-stage'); if (cPos) cPos.textContent = 'Estágio ' + toRoman(calc.compStages.posterior);
 
-        container.innerHTML = GRID_CELLS.map(function (cell) {
-          var isDDisabled = (cell.key === 'D' && state.hysterectomized);
-          var val = state[cell.key];
-          var displayVal = isDDisabled ? '—' : (['gh', 'pb', 'tvl'].indexOf(cell.key) !== -1 ? String(val) : fmtCm(val));
-          var cls = 'popq-cell' + (isDDisabled ? ' disabled-cell' : (highlightedKey === cell.key ? ' active-cell' : ''));
-
-          var controls = (!isReadOnly && !isDDisabled)
-            ? '<div class="cell-btns">' +
-                '<button type="button" class="cell-step-btn" data-step-key="' + cell.key + '" data-delta="-1">−</button>' +
-                '<button type="button" class="cell-step-btn" data-step-key="' + cell.key + '" data-delta="1">+</button>' +
-              '</div>' +
-              '<input type="range" class="cell-range" data-range-key="' + cell.key + '" min="' + cell.min() + '" max="' + cell.max() + '" step="1" value="' + val + '" />'
-            : '<div style="font-size:10px; color:var(--text-muted); margin-top:4px;">' + (isDDisabled ? 'Ausente' : 'cm') + '</div>';
-
-          return '<div class="' + cls + '" data-cell-key="' + cell.key + '">' +
-            '<div class="cell-head"><span class="cell-key" style="color:' + cell.color + ';">' + cell.label + '</span><span class="cell-sub">' + cell.sub + '</span></div>' +
-            '<div class="cell-val">' + displayVal + '</div>' +
-            controls +
-          '</div>';
-        }).join('');
-      }
-
-      function renderDiagnosisCard() {
-        var calc = calculatePOPQ(state);
-        var badge = $('global-stage-badge');
-        if (badge) {
-          badge.textContent = 'Estágio ' + toRoman(calc.globalStage);
-          badge.className = 'stage-badge-lg st-' + calc.globalStage;
-        }
-        var diagText = $('clinical-diag-text');
-        if (diagText) diagText.textContent = calc.diagnosisText;
-        var maxPt = $('max-point-text');
-        if (maxPt) maxPt.textContent = fmtCm(calc.globalMax) + ' cm';
-
-        var cAnt = $('comp-ant-stage'), cApi = $('comp-api-stage'), cPos = $('comp-pos-stage');
-        if (cAnt) cAnt.textContent = 'Estágio ' + toRoman(calc.compStages.anterior);
-        if (cApi) cApi.textContent = 'Estágio ' + toRoman(calc.compStages.apical);
-        if (cPos) cPos.textContent = 'Estágio ' + toRoman(calc.compStages.posterior);
-
-        var alertBox = $('clinical-alert-box');
-        if (alertBox) {
-          if (calc.isElongation) {
-            alertBox.classList.remove('hidden');
-            alertBox.innerHTML = '<strong>Alerta Clínico:</strong> Dissociação entre C e D (D permanece alto) — caracteriza <strong>Alongamento Hipertrófico do Colo Uterino</strong>.';
-          } else if (calc.globalStage === 4) {
-            alertBox.classList.remove('hidden');
-            alertBox.innerHTML = '<strong>Alerta Clínico:</strong> Eversão completa (&ge; +' + (state.tvl - 2) + ' cm). Avaliar úlceras tróficas, estrogênio tópico e cirurgia reconstrutiva vs. colpocleise.';
-          } else if (calc.hasEnteroceleSign) {
-            alertBox.classList.remove('hidden');
-            alertBox.innerHTML = '<strong>Propedêutica:</strong> Descenso do fundo de saco posterior — realizar <strong>toque bidigital</strong> para investigar <strong>enterocele</strong>.';
-          } else {
-            alertBox.classList.add('hidden');
-          }
-        }
-      }
-
-      function updateAll() {
-        var chk = $('chk-hyst');
-        if (chk) chk.checked = state.hysterectomized;
-        renderPelvisSVG();
-        renderGrid();
-        renderDiagnosisCard();
-      }
-
-      function applyPreset(name) {
-        if (!PRESETS[name]) return;
-        state = Object.assign({}, PRESETS[name]);
-        enforceConstraints();
-        updateAll();
-      }
-
-      // =====================================================================
-      // 6. TUTORIAL (MÓDULOS E EXPLORADOR)
-      // =====================================================================
-      function renderTutorialExplorer() {
-        var grid = $('tut-explorer-grid');
-        var detail = $('tut-cell-detail');
-        if (!grid || !detail) return;
-
-        grid.innerHTML = GRID_CELLS.map(function (c) {
-          var active = (selectedTutKey === c.key);
-          return '<button type="button" class="tut-cell-btn' + (active ? ' active' : '') + '" data-tut-key="' + c.key + '">' +
-            '<span class="tcb-key" style="' + (active ? '' : 'color:' + c.color) + ';">' + c.label + '</span>' +
-            '<span class="tcb-sub">' + c.sub + '</span></button>';
-        }).join('');
-
-        var doc = POPQ_DOCS[selectedTutKey];
-        detail.innerHTML =
-          '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">' +
-            '<div><span class="badge ' + doc.badgeClass + '">' + doc.comp + '</span><h4 style="font-size:15px; margin-top:4px;">' + doc.name + '</h4></div>' +
-            '<div style="background:var(--bg-subtle); border:1px solid var(--border); padding:6px 10px; border-radius:8px; text-align:right;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">FAIXA</div><div style="font-size:12px; font-weight:800;">' + doc.range + '</div></div>' +
-          '</div>' +
-          '<p style="font-size:13px; color:var(--text-body); margin-bottom:10px;"><strong>O que é:</strong> ' + doc.what + '</p>' +
-          '<div style="background:var(--ant-soft); border:1px solid var(--ant-border); padding:10px 12px; border-radius:10px; font-size:13px; color:#1e3a8a; margin-bottom:10px;"><strong>O que acontece na pelve ao mexer nele:</strong> ' + doc.effect + '</div>' +
-          '<div style="background:var(--warn-soft); border:1px solid var(--warn-border); padding:10px 12px; border-radius:10px; font-size:12.5px; color:#78350f;"><strong>💡 Dica de Prova:</strong> ' + doc.tip + '</div>';
-      }
-
-      function switchTutorialModule(num) {
-        activeTutModule = num;
-        [1, 2, 3].forEach(function (n) {
-          var mod = $('tut-mod-' + n);
-          var btn = $('tut-btn-' + n);
-          if (mod) mod.classList.toggle('hidden', n !== num);
-          if (btn) btn.classList.toggle('active', n === num);
-        });
-        if (num === 2) renderTutorialExplorer();
-      }
-
-      // =====================================================================
-      // 7. NAVEGAÇÃO ENTRE MODOS
-      // =====================================================================
-      function switchMode(mode) {
-        currentMode = mode;
-        ['tutorial', 'lab', 'quiz', 'builder'].forEach(function (m) {
-          var tab = $('tab-' + m);
-          if (tab) tab.classList.toggle('active', m === mode);
-        });
-
-        var tutView = $('tutorial-view');
-        var simView = $('simulator-view');
-        if (tutView) tutView.classList.toggle('hidden', mode !== 'tutorial');
-        if (simView) simView.classList.toggle('hidden', mode === 'tutorial');
-
-        if (mode === 'tutorial') {
-          switchTutorialModule(activeTutModule);
-          return;
-        }
-
-        var diagCard = $('live-diagnosis-card');
-        var presetsCard = $('presets-card');
-        var quizPanel = $('quiz-panel');
-        var builderPanel = $('builder-panel');
-        var hystWrap = $('hyst-toggle-wrap');
-
-        if (diagCard) diagCard.classList.toggle('hidden', mode !== 'lab');
-        if (presetsCard) presetsCard.classList.toggle('hidden', mode !== 'lab');
-        if (quizPanel) quizPanel.classList.toggle('hidden', mode !== 'quiz');
-        if (builderPanel) builderPanel.classList.toggle('hidden', mode !== 'builder');
-        if (hystWrap) hystWrap.classList.toggle('hidden', mode === 'quiz');
-
-        if (mode === 'quiz') {
-          loadQuizCase();
-        } else if (mode === 'builder') {
-          loadBuilderChallenge();
-          applyPreset('normal');
+      var alertBox = byId('clinical-alert-box');
+      if (alertBox) {
+        if (calc.isElongation) {
+          alertBox.classList.remove('hidden');
+          alertBox.innerHTML = '<strong>Alerta Clínico:</strong> Dissociação entre C e D (D permanece alto) — caracteriza <strong>Alongamento Hipertrófico do Colo Uterino</strong>.';
+        } else if (calc.globalStage === 4) {
+          alertBox.classList.remove('hidden');
+          alertBox.innerHTML = '<strong>Alerta Clínico:</strong> Eversão completa (&ge; +' + (state.tvl - 2) + ' cm). Avaliar úlceras tróficas, estrogênio tópico e cirurgia reconstrutiva vs. colpocleise.';
+        } else if (calc.hasEnteroceleSign) {
+          alertBox.classList.remove('hidden');
+          alertBox.innerHTML = '<strong>Propedêutica:</strong> Descenso do fundo de saco posterior — realizar <strong>toque bidigital</strong> para investigar <strong>enterocele</strong>.';
         } else {
-          updateAll();
+          alertBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function updateAll() {
+      var chk = byId('chk-hyst');
+      if (chk) chk.checked = state.hysterectomized;
+      renderPelvisSVG();
+      renderGrid();
+      renderDiagnosisCard();
+    }
+
+    // =======================================================================
+    // 6. TUTORIAL INTERATIVO
+    // =======================================================================
+    function renderTutorialExplorer() {
+      var grid = byId('tut-explorer-grid');
+      var detail = byId('tut-cell-detail');
+      if (!grid || !detail) return;
+
+      grid.innerHTML = GRID_CELLS.map(function (c) {
+        var active = (selectedTutKey === c.key);
+        return '<button type="button" class="tut-cell-btn' + (active ? ' active' : '') + '" onclick="window.selecionarPontoTutorial(\'' + c.key + '\')">' +
+          '<span class="tcb-key" style="' + (active ? '' : 'color:' + c.color) + ';">' + c.label + '</span>' +
+          '<span class="tcb-sub">' + c.sub + '</span></button>';
+      }).join('');
+
+      var doc = POPQ_DOCS[selectedTutKey];
+      if (!doc) return;
+      detail.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">' +
+          '<div><span class="badge ' + doc.badgeClass + '">' + doc.comp + '</span><h4 style="font-size:15px; margin-top:4px;">' + doc.name + '</h4></div>' +
+          '<div style="background:var(--bg-subtle); border:1px solid var(--border); padding:6px 10px; border-radius:8px; text-align:right;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">FAIXA</div><div style="font-size:12px; font-weight:800;">' + doc.range + '</div></div>' +
+        '</div>' +
+        '<p style="font-size:13px; color:var(--text-body); margin-bottom:10px;"><strong>O que é:</strong> ' + doc.what + '</p>' +
+        '<div style="background:var(--ant-soft); border:1px solid var(--ant-border); padding:10px 12px; border-radius:10px; font-size:13px; color:#1e3a8a; margin-bottom:10px;"><strong>O que acontece na pelve ao mexer nele:</strong> ' + doc.effect + '</div>' +
+        '<div style="background:var(--warn-soft); border:1px solid var(--warn-border); padding:10px 12px; border-radius:10px; font-size:12.5px; color:#78350f;"><strong>💡 Dica de Prova:</strong> ' + doc.tip + '</div>';
+    }
+
+    // =======================================================================
+    // 7. FUNÇÕES GLOBAIS EXPOSTAS NO window (ZERO TRAVAMENTO DE BOTÕES)
+    // =======================================================================
+    function fecharTelaInicial() {
+      var ov = byId('welcome-overlay');
+      if (ov) {
+        ov.style.display = 'none';
+        ov.classList.add('hidden');
+      }
+      var main = byId('app-main');
+      if (main) main.style.display = '';
+    }
+
+    window.iniciarTutorial = function () {
+      fecharTelaInicial();
+      window.abrirAba('tutorial');
+      window.mudarModuloTutorial(1);
+      window.scrollTo(0, 0);
+    };
+
+    window.iniciarSimulador = function () {
+      fecharTelaInicial();
+      window.abrirAba('lab');
+      window.scrollTo(0, 0);
+    };
+
+    window.abrirCola = function () {
+      var modal = byId('cheatsheet-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      }
+    };
+
+    window.fecharCola = function () {
+      var modal = byId('cheatsheet-modal');
+      if (modal) {
+        modal.style.display = 'none';
+        modal.classList.add('hidden');
+      }
+    };
+
+    window.mudarModuloTutorial = function (num) {
+      activeTutModule = num;
+      for (var n = 1; n <= 3; n++) {
+        var mod = byId('tut-mod-' + n);
+        var btn = byId('tut-btn-' + n);
+        if (mod) {
+          if (n === num) { mod.classList.remove('hidden'); } else { mod.classList.add('hidden'); }
+        }
+        if (btn) {
+          if (n === num) { btn.classList.add('active'); } else { btn.classList.remove('active'); }
+        }
+      }
+      if (num === 2) renderTutorialExplorer();
+      window.scrollTo(0, 0);
+    };
+
+    window.selecionarPontoTutorial = function (key) {
+      selectedTutKey = key;
+      renderTutorialExplorer();
+    };
+
+    window.verPontoNaPelve = function () {
+      window.abrirAba('lab');
+      window.destacarPonto(selectedTutKey);
+      window.scrollTo(0, 0);
+    };
+
+    window.simularDoTutorial = function (presetName) {
+      window.abrirAba('lab');
+      window.aplicarPreset(presetName);
+      window.scrollTo(0, 0);
+    };
+
+    window.abrirAba = function (mode) {
+      currentMode = mode;
+      var modes = ['tutorial', 'lab', 'quiz', 'builder'];
+      for (var i = 0; i < modes.length; i++) {
+        var tab = byId('tab-' + modes[i]);
+        if (tab) {
+          if (modes[i] === mode) tab.classList.add('active');
+          else tab.classList.remove('active');
         }
       }
 
-      // =====================================================================
-      // 8. DESAFIO CLÍNICO (QUIZ)
-      // =====================================================================
-      function loadQuizCase() {
-        var tpl = QUIZ_CASES[quizIndex % QUIZ_CASES.length];
-        quizIndex++;
-        state = Object.assign({}, tpl.s);
-        enforceConstraints();
-        var calc = calculatePOPQ(state);
+      var tutView = byId('tutorial-view');
+      var simView = byId('simulator-view');
+      if (tutView) {
+        if (mode === 'tutorial') tutView.classList.remove('hidden');
+        else tutView.classList.add('hidden');
+      }
+      if (simView) {
+        if (mode === 'tutorial') simView.classList.add('hidden');
+        else simView.classList.remove('hidden');
+      }
 
-        quizState = {
-          selectedStage: null,
-          selectedComp: null,
-          answered: false,
-          expectedStage: calc.globalStage,
-          expectedComp: calc.predominant
-        };
+      if (mode === 'tutorial') {
+        renderTutorialExplorer();
+        return;
+      }
 
-        var vig = $('quiz-vignette'); if (vig) vig.textContent = tpl.v;
-        var fb = $('quiz-feedback'); if (fb) fb.classList.add('hidden');
-        var bSub = $('btn-submit-quiz'); if (bSub) bSub.classList.remove('hidden');
-        var bNext = $('btn-next-quiz'); if (bNext) bNext.classList.add('hidden');
+      var diagCard = byId('live-diagnosis-card');
+      var presetsCard = byId('presets-card');
+      var quizPanel = byId('quiz-panel');
+      var builderPanel = byId('builder-panel');
+      var hystWrap = byId('hyst-toggle-wrap');
 
-        document.querySelectorAll('#quiz-stage-btns .choice-btn, #quiz-comp-btns .choice-btn').forEach(function (b) {
-          b.classList.remove('selected');
-        });
+      if (diagCard) { if (mode === 'lab') diagCard.classList.remove('hidden'); else diagCard.classList.add('hidden'); }
+      if (presetsCard) { if (mode === 'lab') presetsCard.classList.remove('hidden'); else presetsCard.classList.add('hidden'); }
+      if (quizPanel) { if (mode === 'quiz') quizPanel.classList.remove('hidden'); else quizPanel.classList.add('hidden'); }
+      if (builderPanel) { if (mode === 'builder') builderPanel.classList.remove('hidden'); else builderPanel.classList.add('hidden'); }
+      if (hystWrap) { if (mode === 'quiz') hystWrap.classList.add('hidden'); else hystWrap.classList.remove('hidden'); }
+
+      if (mode === 'quiz') {
+        carregarCasoQuiz();
+      } else if (mode === 'builder') {
+        carregarDesafioConstrutor();
+        window.aplicarPreset('normal');
+      } else {
         updateAll();
       }
+    };
 
-      function submitQuizAnswer() {
-        var fb = $('quiz-feedback');
-        if (quizState.selectedStage === null || quizState.selectedComp === null) {
-          if (fb) {
-            fb.className = 'feedback-box fb-warn';
-            fb.textContent = 'Selecione o Estágio Global e a Manifestação Principal antes de confirmar.';
-            fb.classList.remove('hidden');
-          }
-          return;
-        }
-        quizState.answered = true;
-        var ok = (quizState.selectedStage === quizState.expectedStage && quizState.selectedComp === quizState.expectedComp);
-        var calc = calculatePOPQ(state);
-        addScore(ok ? 25 : 0, ok);
+    window.destacarPonto = function (key) {
+      highlightedKey = key;
+      renderPelvisSVG();
+      renderGrid();
+      var doc = POPQ_DOCS[key];
+      if (!doc) return;
+      var badge = byId('explainer-badge');
+      var text = byId('explainer-text');
+      if (badge) {
+        badge.className = 'badge ' + doc.badgeClass;
+        badge.textContent = key;
+      }
+      if (text) {
+        var valStr = (key === 'D' && state.hysterectomized)
+          ? 'Omitido (histerectomizada)'
+          : (['gh', 'pb', 'tvl'].indexOf(key) !== -1 ? state[key] : fmtCm(state[key])) + ' cm';
+        text.innerHTML = '<strong>' + doc.name + ' (' + valStr + '):</strong> ' + doc.effect;
+      }
+    };
 
+    window.ajustarPonto = function (key, delta) {
+      highlightedKey = key;
+      state[key] = state[key] + delta;
+      enforceConstraints(key);
+      updateAll();
+      window.destacarPonto(key);
+    };
+
+    window.alterarRange = function (key, val) {
+      highlightedKey = key;
+      state[key] = parseInt(val, 10);
+      enforceConstraints(key);
+      updateAll();
+      window.destacarPonto(key);
+    };
+
+    window.alternarHisterectomia = function (checked) {
+      state.hysterectomized = !!checked;
+      updateAll();
+    };
+
+    window.alternarRotulos = function () {
+      showLabels = !showLabels;
+      var btn = byId('btn-toggle-labels');
+      if (btn) btn.textContent = showLabels ? 'Ocultar rótulos' : 'Mostrar rótulos';
+      renderPelvisSVG();
+    };
+
+    window.aplicarPreset = function (name) {
+      if (!PRESETS[name]) return;
+      copyStateFrom(PRESETS[name]);
+      enforceConstraints();
+      updateAll();
+    };
+
+    // =======================================================================
+    // 8. DESAFIO CLÍNICO (QUIZ) & CONSTRUTOR
+    // =======================================================================
+    function addScore(pts, isCorrect) {
+      xp += pts;
+      streak = isCorrect ? streak + 1 : 0;
+      var xEl = byId('xp-display'); if (xEl) xEl.textContent = String(xp);
+      var sEl = byId('streak-display'); if (sEl) sEl.textContent = String(streak);
+    }
+
+    function carregarCasoQuiz() {
+      var tpl = QUIZ_CASES[quizIndex % QUIZ_CASES.length];
+      quizIndex++;
+      copyStateFrom(tpl.s);
+      enforceConstraints();
+      var calc = calculatePOPQ(state);
+
+      quizState = {
+        selectedStage: null,
+        selectedComp: null,
+        answered: false,
+        expectedStage: calc.globalStage,
+        expectedComp: calc.predominant
+      };
+
+      var vig = byId('quiz-vignette'); if (vig) vig.textContent = tpl.v;
+      var fb = byId('quiz-feedback'); if (fb) fb.classList.add('hidden');
+      var bSub = byId('btn-submit-quiz'); if (bSub) bSub.classList.remove('hidden');
+      var bNext = byId('btn-next-quiz'); if (bNext) bNext.classList.add('hidden');
+
+      var btns = document.querySelectorAll('#quiz-stage-btns .choice-btn, #quiz-comp-btns .choice-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('selected');
+      updateAll();
+    }
+
+    window.selecionarEstagioQuiz = function (st, btnEl) {
+      if (quizState.answered) return;
+      quizState.selectedStage = st;
+      var btns = document.querySelectorAll('#quiz-stage-btns .choice-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('selected');
+      if (btnEl) btnEl.classList.add('selected');
+    };
+
+    window.selecionarCompQuiz = function (comp, btnEl) {
+      if (quizState.answered) return;
+      quizState.selectedComp = comp;
+      var btns = document.querySelectorAll('#quiz-comp-btns .choice-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('selected');
+      if (btnEl) btnEl.classList.add('selected');
+    };
+
+    window.confirmarQuiz = function () {
+      var fb = byId('quiz-feedback');
+      if (quizState.selectedStage === null || quizState.selectedComp === null) {
         if (fb) {
-          fb.className = 'feedback-box ' + (ok ? 'fb-ok' : 'fb-err');
-          fb.innerHTML = ok
-            ? '<strong>Correto! (+25 XP)</strong><br/>Estágio ' + toRoman(calc.globalStage) + ' • ' + calc.diagnosisText + ' (ponto mais distal em ' + fmtCm(calc.globalMax) + ' cm).'
-            : '<strong>Revise o raciocínio:</strong><br/>Gabarito: <strong>Estágio ' + toRoman(calc.globalStage) + '</strong> • Compartimento <strong>' + calc.predominant + '</strong> (' + calc.diagnosisText + ').';
+          fb.className = 'feedback-box fb-warn';
+          fb.textContent = 'Selecione o Estágio Global e a Manifestação Principal antes de confirmar.';
           fb.classList.remove('hidden');
         }
-        var bSub = $('btn-submit-quiz'); if (bSub) bSub.classList.add('hidden');
-        var bNext = $('btn-next-quiz'); if (bNext) bNext.classList.remove('hidden');
+        return;
       }
+      quizState.answered = true;
+      var ok = (quizState.selectedStage === quizState.expectedStage && quizState.selectedComp === quizState.expectedComp);
+      var calc = calculatePOPQ(state);
+      addScore(ok ? 25 : 0, ok);
 
-      // =====================================================================
-      // 9. CONSTRUTOR
-      // =====================================================================
-      function loadBuilderChallenge() {
-        var ch = BUILDER_CHALLENGES[builderIndex];
-        var cnt = $('builder-counter'); if (cnt) cnt.textContent = (builderIndex + 1) + ' / ' + BUILDER_CHALLENGES.length;
-        var tit = $('builder-title'); if (tit) tit.textContent = ch.title;
-        var dsc = $('builder-desc'); if (dsc) dsc.textContent = ch.desc;
-        var fb = $('builder-feedback'); if (fb) fb.classList.add('hidden');
+      if (fb) {
+        fb.className = 'feedback-box ' + (ok ? 'fb-ok' : 'fb-err');
+        fb.innerHTML = ok
+          ? '<strong>Correto! (+25 XP)</strong><br/>Estágio ' + toRoman(calc.globalStage) + ' • ' + calc.diagnosisText + ' (ponto mais distal em ' + fmtCm(calc.globalMax) + ' cm).'
+          : '<strong>Revise o raciocínio:</strong><br/>Gabarito: <strong>Estágio ' + toRoman(calc.globalStage) + '</strong> • Compartimento <strong>' + calc.predominant + '</strong> (' + calc.diagnosisText + ').';
+        fb.classList.remove('hidden');
       }
+      var bSub = byId('btn-submit-quiz'); if (bSub) bSub.classList.add('hidden');
+      var bNext = byId('btn-next-quiz'); if (bNext) bNext.classList.remove('hidden');
+    };
 
-      function validateBuilder() {
-        var ch = BUILDER_CHALLENGES[builderIndex];
-        var calc = calculatePOPQ(state);
-        var res = ch.validate(
+    window.proximoQuiz = function () {
+      carregarCasoQuiz();
+    };
+
+    function carregarDesafioConstrutor() {
+      var ch = BUILDER_CHALLENGES[builderIndex];
+      var cnt = byId('builder-counter'); if (cnt) cnt.textContent = (builderIndex + 1) + ' / ' + BUILDER_CHALLENGES.length;
+      var tit = byId('builder-title'); if (tit) tit.textContent = ch.title;
+      var dsc = byId('builder-desc'); if (dsc) dsc.textContent = ch.desc;
+      var fb = byId('builder-feedback'); if (fb) fb.classList.add('hidden');
+    }
+
+    window.validarConstrutor = function () {
+      var ch = BUILDER_CHALLENGES[builderIndex];
+      var calc = calculatePOPQ(state);
+      var res = ch.validate(state, calc);
+      var fb = byId('builder-feedback');
+      if (res.ok && !builderSolved[builderIndex]) {
+        builderSolved[builderIndex] = true;
+        addScore(30, true);
+      }
+      if (fb) {
+        fb.className = 'feedback-box ' + (res.ok ? 'fb-ok' : 'fb-warn');
+        fb.innerHTML = (res.ok ? '<strong>Missão Concluída! (+30 XP)</strong><br/>' : '<strong>Quase lá:</strong><br/>') + res.msg;
+        fb.classList.remove('hidden');
+      }
+    };
+
+    window.proximoConstrutor = function () {
+      builderIndex = (builderIndex + 1) % BUILDER_CHALLENGES.length;
+      carregarDesafioConstrutor();
+    };
+
+    // =======================================================================
+    // 9. INICIALIZAÇÃO SEGURA
+    // =======================================================================
+    function inicializarApp() {
+      try {
+        buildRuler();
+        renderTutorialExplorer();
+        updateAll();
+      } catch (e) {
+        if (window.console && console.error) console.error('Erro na inicialização:', e);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', inicializarApp);
+    } else {
+      inicializarApp();
+    }
+  </script>
+</body>
+</html>
