@@ -1,0 +1,1616 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POP-Q Master: Simulador & Game de Pelve</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Transições fluidas para deformação anatômica no SVG */
+    .pelvis-anim {
+      transition: d 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  cx 0.28s ease-out,
+                  cy 0.28s ease-out,
+                  x 0.28s ease-out,
+                  y 0.28s ease-out,
+                  x1 0.28s ease-out,
+                  x2 0.28s ease-out,
+                  y1 0.28s ease-out,
+                  y2 0.28s ease-out,
+                  opacity 0.3s ease;
+    }
+    /* Pulso de destaque quando o usuário passa o mouse ou seleciona um quadrado POP-Q */
+    @keyframes markerPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.45); opacity: 0.35; }
+    }
+    .marker-halo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: markerPulse 1.2s ease-in-out infinite;
+    }
+    input[type="range"] {
+      accent-color: #1d4ed8;
+    }
+    .range-ant { accent-color: #2563eb; }
+    .range-api { accent-color: #7c3aed; }
+    .range-pos { accent-color: #ea580c; }
+    .range-med { accent-color: #0d9488; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE BOAS-VINDAS (FLUXO INICIAL)                                  -->
+  <!-- ===================================================================== -->
+  <div id="welcome-overlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 px-6 py-6 text-white">
+        <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-semibold mb-3">
+          <span>Ginecologia &amp; Obstetrícia • 3º Ano</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">POP-Q Master</h1>
+        <p class="text-blue-100 text-sm mt-1">Simulador Anatômico Interativo &amp; Game de Estadiamento do Prolapso Genital</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-slate-700 leading-relaxed">
+          Domine a classificação <strong>POP-Q (Pelvic Organ Prolapse Quantification)</strong> visualizando em tempo real como cada número da grade 3×3 deforma a pelve feminina, entenda as manifestações clínicas e teste seu raciocínio em casos de ambulatório.
+        </p>
+        <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+          <div class="p-3 rounded-2xl bg-blue-50 border border-blue-100">
+            <div class="text-lg mb-1">📖</div>
+            <div class="font-bold text-blue-900">Tutorial Guiado</div>
+            <div class="text-blue-700/80 text-[11px] mt-0.5">Os 9 quadrados &amp; clínica</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-purple-50 border border-purple-100">
+            <div class="text-lg mb-1">🔬</div>
+            <div class="font-bold text-purple-900">Laboratório</div>
+            <div class="text-purple-700/80 text-[11px] mt-0.5">Pelve em tempo real</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-orange-50 border border-orange-100">
+            <div class="text-lg mb-1">🎯</div>
+            <div class="font-bold text-orange-900">Game Clínico</div>
+            <div class="text-orange-700/80 text-[11px] mt-0.5">Desafios &amp; Construtor</div>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button onclick="startFromWelcome('tutorial')" class="flex-1 py-3 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm transition shadow-sm">
+            📖 Começar Tutorial Guiado
+          </button>
+          <button onclick="startFromWelcome('lab')" class="sm:w-auto py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+            Pular para o Simulador →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CABEÇALHO SUPERIOR FIXO                                               -->
+  <!-- ===================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Título -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-purple-700 flex items-center justify-center text-white font-extrabold text-base shadow-sm">
+          PQ
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">POP-Q Master</h1>
+          <p class="text-[11px] text-slate-500 font-medium">Atlas Interativo &amp; Game • Ginecologia</p>
+        </div>
+      </div>
+
+      <!-- Abas de Navegação -->
+      <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 order-3 lg:order-2 w-full lg:w-auto overflow-x-auto">
+        <button id="tab-tutorial" onclick="switchMode('tutorial')" class="flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          📖 Tutorial POP-Q
+        </button>
+        <button id="tab-lab" onclick="switchMode('lab')" class="flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-blue-800 shadow-xs">
+          🔬 Laboratório
+        </button>
+        <button id="tab-quiz" onclick="switchMode('quiz')" class="flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          🎯 Desafio Clínico
+        </button>
+        <button id="tab-builder" onclick="switchMode('builder')" class="flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          🛠️ Construtor
+        </button>
+      </nav>
+
+      <!-- XP, Streak e Cola Rápida -->
+      <div class="flex items-center gap-2 order-2 lg:order-3">
+        <div class="flex items-center gap-1.5 bg-blue-50 border border-blue-200 text-blue-800 px-2.5 py-1.5 rounded-xl text-xs font-bold" title="Experiência acumulada">
+          <span>XP</span>
+          <span id="xp-display">0</span>
+        </div>
+        <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1.5 rounded-xl text-xs font-bold" title="Sequência de acertos">
+          <span>🔥</span>
+          <span id="streak-display">0</span>
+        </div>
+        <button onclick="openCheatSheet()" class="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition shadow-xs">
+          Cola ICS
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTEÚDO PRINCIPAL                                                    -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: TUTORIAL INTERATIVO POP-Q (3 MÓDULOS)                       -->
+    <!-- =================================================================== -->
+    <section id="tutorial-view" class="hidden space-y-5">
+      <!-- Navegação dos 3 Módulos do Tutorial -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">Guia para Alunos de Medicina</span>
+          <h2 class="text-lg font-extrabold text-slate-900">Tutorial Interativo da Classificação POP-Q</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="tut-btn-1" onclick="switchTutorialModule(1)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white transition">
+            1. Regra do Hímen (0 cm)
+          </button>
+          <button id="tut-btn-2" onclick="switchTutorialModule(2)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            2. Os 9 Quadrados
+          </button>
+          <button id="tut-btn-3" onclick="switchTutorialModule(3)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            3. Manifestações &amp; Estágios
+          </button>
+        </div>
+      </div>
+
+      <!-- MÓDULO 1: REGRA DE OURO DO HÍMEN -->
+      <div id="tut-mod-1" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <h3 class="text-base font-extrabold text-slate-900">Módulo 1 — A Regra de Ouro do Hímen (0 cm)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            O sistema <strong>POP-Q</strong> substituiu classificações subjetivas (como "leve/moderado") por medidas objetivas em <strong>centímetros</strong> durante a <strong>manobra de Valsalva máxima</strong>. O ponto de referência fixo (zero) é o <strong>plano da carúncula himenal</strong>:
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-lg font-extrabold text-emerald-800">Negativo (−)</div>
+              <div class="text-xs font-bold text-emerald-700 mt-0.5">Acima / Interno ao Hímen</div>
+              <p class="text-xs text-emerald-900/80 mt-1.5">Quanto mais negativo o valor (ex: −3 cm, −8 cm), mais profundo e sustentado está o órgão dentro da pelve.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-300">
+              <div class="text-lg font-extrabold text-teal-800">Zero (0 cm)</div>
+              <div class="text-xs font-bold text-teal-700 mt-0.5">No Plano do Hímen</div>
+              <p class="text-xs text-teal-900/80 mt-1.5">O órgão atingiu exatamente o introito vaginal (carúncula himenal). Já configura <strong>Estágio II</strong>.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+              <div class="text-lg font-extrabold text-rose-800">Positivo (+)</div>
+              <div class="text-xs font-bold text-rose-700 mt-0.5">Abaixo / Externo ao Hímen</div>
+              <p class="text-xs text-rose-900/80 mt-1.5">O órgão ultrapassou o hímen e está exteriorizado (ex: +2 cm, +6 cm). A paciente vê/palpa a "bola na vagina".</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Como ler a Grade 3×3</h4>
+            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-5">
+              <li><strong>Linha Superior (Aa, Ba, C):</strong> Parede vaginal <span class="text-blue-700 font-bold">Anterior</span> e <span class="text-purple-700 font-bold">Ápice</span> (colo uterino ou cúpula).</li>
+              <li><strong>Linha do Meio (gh, pb, tvl):</strong> <span class="text-teal-700 font-bold">Medidas anatômicas</span> sempre positivas (hiato genital, corpo perineal e comprimento vaginal total).</li>
+              <li><strong>Linha Inferior (Ap, Bp, D):</strong> Parede vaginal <span class="text-orange-700 font-bold">Posterior</span> e <span class="text-purple-700 font-bold">Fórnice Posterior</span> (inserção dos ligamentos uterossacros).</li>
+            </ul>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button onclick="switchTutorialModule(2)" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition shadow-xs">
+              Próximo: Explorar os 9 Quadrados →
+            </button>
+          </div>
+        </div>
+
+        <!-- Esquema Visual Rápido do Eixo -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Esquema do Referencial Himenal</h4>
+            <svg viewBox="0 0 320 290" class="w-full h-auto bg-slate-50 rounded-2xl border border-slate-200 p-2">
+              <!-- Zona Interna -->
+              <rect x="20" y="15" width="280" height="125" rx="12" fill="#ecfdf5" stroke="#a7f3d0" />
+              <text x="160" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">INTERNO / PROXIMAL (Valores Negativos −)</text>
+              <text x="160" y="65" text-anchor="middle" font-size="10" fill="#047857">−8 cm : Colo / Ápice normal (C, D)</text>
+              <text x="160" y="95" text-anchor="middle" font-size="10" fill="#047857">−3 cm : Paredes vaginais normais (Aa, Ba, Ap, Bp)</text>
+              <text x="160" y="122" text-anchor="middle" font-size="10" fill="#047857">−2 cm : Prolapso leve (Estágio I)</text>
+
+              <!-- Linha do Hímen -->
+              <line x1="15" y1="150" x2="305" y2="150" stroke="#0f766e" stroke-width="3" stroke-dasharray="6 4" />
+              <rect x="85" y="139" width="150" height="22" rx="6" fill="#0f766e" />
+              <text x="160" y="154" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">PLANO DO HÍMEN = 0 cm</text>
+
+              <!-- Zona Externa -->
+              <rect x="20" y="168" width="280" height="108" rx="12" fill="#fff1f2" stroke="#fecdd3" />
+              <text x="160" y="190" text-anchor="middle" font-size="11" font-weight="800" fill="#9f1239">EXTERNO / DISTAL (Valores Positivos +)</text>
+              <text x="160" y="216" text-anchor="middle" font-size="10" fill="#be123c">+1 cm : Limite do Estágio II (−1 a +1 cm)</text>
+              <text x="160" y="240" text-anchor="middle" font-size="10" fill="#be123c">+3 cm : Exteriorização evidente (Estágio III)</text>
+              <text x="160" y="264" text-anchor="middle" font-size="10" fill="#be123c">+(tvl − 2) cm : Eversão total (Estágio IV)</text>
+            </svg>
+          </div>
+          <p class="text-xs text-slate-500 mt-3 text-center">
+            <strong>Exceção importante:</strong> O <strong>tvl</strong> (comprimento vaginal total) é a única medida feita em <strong>repouso</strong>, com o prolapso totalmente reduzido.
+          </p>
+        </div>
+      </div>
+
+      <!-- MÓDULO 2: EXPLORADOR INTERATIVO DOS 9 QUADRADOS -->
+      <div id="tut-mod-2" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Grade 3x3 Clicável -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <h3 class="text-base font-extrabold text-slate-900">Módulo 2 — Explorador dos 9 Quadrados</h3>
+          <p class="text-xs text-slate-500 mt-1 mb-4">Clique em qualquer célula da grade POP-Q abaixo para ver o que ela significa e o que acontece na pelve ao alterá-la.</p>
+
+          <div id="tut-grid-explorer" class="grid grid-cols-3 gap-2.5">
+            <!-- Preenchido via JS -->
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold">
+            <span class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">● Anterior</span>
+            <span class="px-2 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">● Apical</span>
+            <span class="px-2 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200">● Posterior</span>
+            <span class="px-2 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200">● Medidas</span>
+          </div>
+        </div>
+
+        <!-- Painel Didático do Quadrado Selecionado -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+          <div id="tut-cell-detail" class="space-y-4">
+            <!-- Preenchido via JS -->
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-4 mt-4 border-t border-slate-100">
+            <button onclick="switchTutorialModule(1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              ← Voltar
+            </button>
+            <div class="flex gap-2">
+              <button id="btn-see-on-pelvis" onclick="jumpToLabHighlight()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition shadow-xs">
+                🔬 Ver este ponto na pelve
+              </button>
+              <button onclick="switchTutorialModule(3)" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition shadow-xs">
+                Próximo: Manifestações Clínicas →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÓDULO 3: MANIFESTAÇÕES CLÍNICAS E ESTÁGIOS ICS -->
+      <div id="tut-mod-3" class="hidden space-y-5">
+        <!-- Cards de Manifestações Clínicas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Compartimento Anterior</span>
+              <span class="text-xs font-extrabold text-blue-700">Aa / Ba</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">Cistocele (Prolapso Anterior)</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Herniação da bexiga sobre a parede vaginal anterior por defeito da fáscia pubocervical (Nível II de DeLancey). É o tipo mais frequente.
+            </p>
+            <p class="text-xs text-slate-700 mt-2 bg-blue-50/70 p-2.5 rounded-xl">
+              <strong>Sintomas típicos:</strong> Sensação de bola na vagina, jato urinário fraco, esvaziamento incompleto ou <em>IUE oculta</em> (mascarada pelo acotovelamento uretral).
+            </p>
+            <button onclick="openPresetInLab('cistocele2')" class="mt-3 w-full py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition">
+              Simular Cistocele na Pelve →
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-purple-200 p-4 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">Compartimento Apical</span>
+              <span class="text-xs font-extrabold text-purple-700">C / D</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">Prolapso Uterino vs. Cúpula Vaginal</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Falha dos ligamentos uterossacros e cardinais (Nível I). Se a paciente tem útero, descem C e D (prolapso uterino). Se histerectomizada, desce a cicatriz da cúpula (ponto C; D é omitido).
+            </p>
+            <p class="text-xs text-slate-700 mt-2 bg-purple-50/70 p-2.5 rounded-xl">
+              <strong>Sintomas típicos:</strong> Abaulamento central, peso pélvico que piora ao final do dia e úlceras de decúbito na procidência total (Estágio IV).
+            </p>
+            <button onclick="openPresetInLab('uterino3')" class="mt-3 w-full py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold transition">
+              Simular Prolapso Uterino →
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-orange-200 p-4 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800">Compartimento Posterior</span>
+              <span class="text-xs font-extrabold text-orange-700">Ap / Bp</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">Retocele (Prolapso Posterior)</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Protrusão da parede anterior do reto contra a parede vaginal posterior por fraqueza da fáscia retovaginal (Nível II).
+            </p>
+            <p class="text-xs text-slate-700 mt-2 bg-orange-50/70 p-2.5 rounded-xl">
+              <strong>Sintomas típicos:</strong> Constipação, sensação de evacuação incompleta e necessidade de compressão digital vaginal/perineal para evacuar (<em>splinting</em>).
+            </p>
+            <button onclick="openPresetInLab('retocele3')" class="mt-3 w-full py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold transition">
+              Simular Retocele na Pelve →
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Fundo de Saco Posterior</span>
+              <span class="text-xs font-extrabold text-amber-700">D / Bp sup.</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">Enterocele</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Herniação de alças do intestino delgado através do fundo de saco de Douglas para o septo retovaginal superior. Frequentemente acompanha prolapso apical.
+            </p>
+            <p class="text-xs text-slate-700 mt-2 bg-amber-50/70 p-2.5 rounded-xl">
+              <strong>Dica propedêutica:</strong> Diferenciada da retocele pelo <strong>toque bidigital</strong> (vaginal + retal), palpando-se conteúdo entre os dedos.
+            </p>
+            <button onclick="openPresetInLab('procidencia4')" class="mt-3 w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
+              Ver Descenso Apical/Douglas →
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-xs md:col-span-2">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">Clássico de Prova</span>
+              <span class="text-xs font-extrabold text-indigo-700">C baixo + D alto</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">Alongamento Hipertrófico do Colo Uterino</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              O colo uterino alonga-se e atinge o hímen (ex: <strong>C = +1 cm</strong>), simulando prolapso uterino, mas o fórnice posterior permanece bem elevado (ex: <strong>D = −7 cm</strong>), provando que os ligamentos uterossacros estão íntegros.
+            </p>
+            <button onclick="openPresetInLab('alongamento')" class="mt-3 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">
+              Visualizar Alongamento de Colo na Pelve →
+            </button>
+          </div>
+        </div>
+
+        <!-- Resumo Visual dos Estágios ICS (0 a IV) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Resumo Oficial dos Estágios ICS (0 a IV)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="font-extrabold text-emerald-800">Estágio 0</div>
+              <p class="text-emerald-900/80 mt-1">Ausência de prolapso. Aa, Ba, Ap, Bp = −3 cm; C/D &le; −(tvl − 2) cm.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+              <div class="font-extrabold text-teal-800">Estágio I</div>
+              <p class="text-teal-900/80 mt-1">Ponto mais distal <strong>&lt; −1 cm</strong> (mais de 1 cm acima do hímen).</p>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="font-extrabold text-amber-800">Estágio II</div>
+              <p class="text-amber-900/80 mt-1">Ponto mais distal entre <strong>−1 cm e +1 cm</strong> (inclusive).</p>
+            </div>
+            <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
+              <div class="font-extrabold text-orange-800">Estágio III</div>
+              <p class="text-orange-900/80 mt-1">Ponto mais distal <strong>&gt; +1 cm</strong> e <strong>&lt; +(tvl − 2) cm</strong>.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="font-extrabold text-rose-800">Estágio IV</div>
+              <p class="text-rose-900/80 mt-1">Eversão completa: ponto mais distal <strong>&ge; +(tvl − 2) cm</strong>.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-between items-center gap-3 mt-4 pt-4 border-t border-slate-100">
+            <button onclick="switchTutorialModule(2)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              ← Voltar aos 9 Quadrados
+            </button>
+            <button onclick="switchMode('lab')" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition shadow-sm">
+              Ir para o Laboratório Interativo 🔬
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: SIMULADOR (LABORATÓRIO / DESAFIO CLÍNICO / CONSTRUTOR)      -->
+    <!-- =================================================================== -->
+    <div id="simulator-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUNA ESQUERDA: ATLAS SVG DA PELVE + CARTÃO EXPLICATIVO + ESTADIAMENTO -->
+      <section class="lg:col-span-7 flex flex-col gap-4">
+
+        <!-- Card do Gráfico Anatômico da Pelve -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Corte Sagital Mediano da Pelve Feminina</h2>
+              <p class="text-xs text-slate-500">Passe o mouse ou ajuste qualquer ponto da grade POP-Q para ver a biomecânica</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-toggle-labels" onclick="toggleLabels()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition">
+                Ocultar rótulos
+              </button>
+            </div>
+          </div>
+
+          <!-- Container do SVG Atlas -->
+          <div id="pelvis-svg-wrapper" class="relative p-2 sm:p-3 bg-gradient-to-b from-slate-50 to-white flex justify-center">
+            <svg id="pelvis-svg" viewBox="0 0 600 480" class="w-full max-w-[600px] h-auto select-none">
+              <defs>
+                <!-- Gradientes Anatômicos Estilo Atlas Médico -->
+                <linearGradient id="grad-pelvis-bg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff8f6" />
+                  <stop offset="100%" stop-color="#f8fafc" />
+                </linearGradient>
+                <linearGradient id="grad-bone-cortical" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f8fafc" />
+                  <stop offset="100%" stop-color="#cbd5e1" />
+                </linearGradient>
+                <linearGradient id="grad-bladder-wall" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fcd34d" />
+                  <stop offset="100%" stop-color="#f59e0b" />
+                </linearGradient>
+                <linearGradient id="grad-bladder-lumen" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fef3c7" />
+                  <stop offset="100%" stop-color="#fde68a" />
+                </linearGradient>
+                <linearGradient id="grad-myometrium" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f472b6" />
+                  <stop offset="100%" stop-color="#be185d" />
+                </linearGradient>
+                <linearGradient id="grad-cervix" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#fb7185" />
+                  <stop offset="100%" stop-color="#e11d48" />
+                </linearGradient>
+                <linearGradient id="grad-rectum-wall" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#d6d3d1" />
+                  <stop offset="100%" stop-color="#a8a29e" />
+                </linearGradient>
+                <linearGradient id="grad-rectum-lumen" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#e7e5e4" />
+                  <stop offset="100%" stop-color="#d6d3d1" />
+                </linearGradient>
+                <linearGradient id="grad-vagina-lumen" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffe4e6" />
+                  <stop offset="100%" stop-color="#fecdd3" />
+                </linearGradient>
+                <linearGradient id="grad-bowel" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fed7aa" />
+                  <stop offset="100%" stop-color="#fb923c" />
+                </linearGradient>
+              </defs>
+
+              <!-- Fundo suave da cavidade pélvica -->
+              <path d="M 90 25 Q 310 8 530 35 L 545 340 Q 465 360 395 330 L 385 300 L 180 300 L 145 335 Q 100 325 90 270 Z" fill="url(#grad-pelvis-bg)" stroke="#e2e8f0" stroke-width="1.5" />
+
+              <!-- Régua Centimetrada Graduada (-10 a +10 cm) -->
+              <g id="ruler-group" font-size="9.5" font-weight="700"></g>
+
+              <!-- ========================================================= -->
+              <!-- ESTRUTURAS ÓSSEAS DETALHADAS                              -->
+              <!-- ========================================================= -->
+              <!-- Sacro (5 segmentos + canal sacral) e Cóccix (Direita/Posterior) -->
+              <g id="svg-sacrum-group">
+                <!-- Corpo do Sacro -->
+                <path d="M 488 45 Q 522 105 516 185 Q 510 245 485 282 Q 474 290 468 278 Q 484 232 486 182 Q 488 118 462 60 Z" fill="url(#grad-bone-cortical)" stroke="#64748b" stroke-width="1.8" />
+                <!-- Canal Sacral (sutil) -->
+                <path d="M 498 62 Q 510 120 505 185 Q 502 225 488 258" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" opacity="0.55" />
+                <!-- Linhas transversas dos segmentos sacrais (S1-S5) -->
+                <line x1="471" y1="92" x2="496" y2="88" stroke="#94a3b8" stroke-width="1.2" />
+                <line x1="479" y1="132" x2="504" y2="128" stroke="#94a3b8" stroke-width="1.2" />
+                <line x1="484" y1="172" x2="508" y2="169" stroke="#94a3b8" stroke-width="1.2" />
+                <line x1="482" y1="212" x2="504" y2="210" stroke="#94a3b8" stroke-width="1.2" />
+                <!-- Cóccix -->
+                <path d="M 476 286 Q 468 302 456 308 Q 450 306 454 298 Q 464 290 468 282 Z" fill="url(#grad-bone-cortical)" stroke="#64748b" stroke-width="1.5" />
+                <text x="502" y="36" font-size="10" font-weight="700" fill="#475569" text-anchor="middle">Sacro</text>
+                <text x="478" y="318" font-size="9" font-weight="600" fill="#64748b" text-anchor="middle">Cóccix</text>
+              </g>
+
+              <!-- Sínfise Púbica com Fibrocartilagem (Esquerda/Anterior) -->
+              <g id="svg-pubis-group">
+                <ellipse cx="145" cy="250" rx="23" ry="37" transform="rotate(-18 145 250)" fill="url(#grad-bone-cortical)" stroke="#64748b" stroke-width="1.8" />
+                <!-- Disco fibrocartilaginoso central -->
+                <ellipse cx="145" cy="250" rx="10" ry="22" transform="rotate(-18 145 250)" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 2" />
+                <text x="108" y="220" font-size="10" font-weight="700" fill="#475569" text-anchor="end">Sínfise</text>
+                <text x="108" y="232" font-size="10" font-weight="700" fill="#475569" text-anchor="end">Púbica</text>
+              </g>
+
+              <!-- ========================================================= -->
+              <!-- LIGAMENTOS UTEROSSACROS / CARDINAIS (NÍVEL I DELANCEY)    -->
+              <!-- ========================================================= -->
+              <path id="svg-ligament-us" class="pelvis-anim" d="" fill="none" stroke="#8b5cf6" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 4" opacity="0.7" />
+              <text id="lbl-ligament" x="395" y="135" font-size="8.5" font-weight="700" fill="#6d28d9" text-anchor="middle">Lig. Uterossacro (Nível I)</text>
+
+              <!-- ========================================================= -->
+              <!-- FUNDO DE SACO DE DOUGLAS & ENTEROCELE (ALÇA INTESTINAL)   -->
+              <!-- ========================================================= -->
+              <path id="svg-douglas" class="pelvis-anim" d="" fill="#ede9fe" fill-opacity="0.65" stroke="#8b5cf6" stroke-width="1.2" stroke-dasharray="3 2" />
+              <!-- Alça de Intestino Delgado (insinua-se quando D ou Bp descem) -->
+              <g id="svg-enterocele-group" class="pelvis-anim" style="opacity: 0.25;">
+                <path id="svg-bowel-loop" class="pelvis-anim" d="" fill="url(#grad-bowel)" stroke="#c2410c" stroke-width="1.5" />
+                <text id="lbl-enterocele" x="360" y="180" font-size="8.5" font-weight="700" fill="#9a3412" text-anchor="middle">Alça Intestinal</text>
+              </g>
+
+              <!-- ========================================================= -->
+              <!-- RETO E CANAL ANAL (PAREDE MUSCULAR + LÚMEN)               -->
+              <!-- ========================================================= -->
+              <path id="svg-rectum-wall" class="pelvis-anim" d="" fill="url(#grad-rectum-wall)" stroke="#57534e" stroke-width="2" />
+              <path id="svg-rectum-lumen" class="pelvis-anim" d="" fill="url(#grad-rectum-lumen)" stroke="#a8a29e" stroke-width="1" />
+              <text x="444" y="210" font-size="11" font-weight="700" fill="#44403c" text-anchor="middle">Reto</text>
+
+              <!-- ========================================================= -->
+              <!-- BEXIGA URINÁRIA (DETRUSOR + LÚMEN) E URETRA               -->
+              <!-- ========================================================= -->
+              <path id="svg-bladder-wall" class="pelvis-anim" d="" fill="url(#grad-bladder-wall)" stroke="#b45309" stroke-width="2" />
+              <path id="svg-bladder-lumen" class="pelvis-anim" d="" fill="url(#grad-bladder-lumen)" stroke="#d97706" stroke-width="1" />
+              <!-- Uretra passando sob a sínfise púbica até o meato -->
+              <path id="svg-urethra" class="pelvis-anim" d="" fill="none" stroke="#d97706" stroke-width="7" stroke-linecap="round" />
+              <path id="svg-urethra-lumen" class="pelvis-anim" d="" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round" />
+              <text id="lbl-bladder" x="195" y="195" font-size="11" font-weight="700" fill="#78350f" text-anchor="middle">Bexiga</text>
+
+              <!-- ========================================================= -->
+              <!-- CANAL VAGINAL, PAREDES E PREGAS (RUGAE)                   -->
+              <!-- ========================================================= -->
+              <path id="svg-vagina-lumen" class="pelvis-anim" d="" fill="url(#grad-vagina-lumen)" stroke="none" />
+              <!-- Pregas vaginais sutis -->
+              <path id="svg-vagina-rugae" class="pelvis-anim" d="" fill="none" stroke="#fda4af" stroke-width="1.5" stroke-dasharray="3 5" opacity="0.85" />
+              <!-- Parede Vaginal Anterior (Azul Clínico) -->
+              <path id="svg-ant-wall" class="pelvis-anim" d="" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" />
+              <!-- Parede Vaginal Posterior (Laranja Posterior) -->
+              <path id="svg-post-wall" class="pelvis-anim" d="" fill="none" stroke="#ea580c" stroke-width="3.5" stroke-linecap="round" />
+
+              <!-- ========================================================= -->
+              <!-- ÚTERO (MIOMÉTRIO + CAVIDADE ENDOMETRIAL + COLO)           -->
+              <!-- ========================================================= -->
+              <g id="svg-uterus-group" class="pelvis-anim">
+                <path id="svg-uterus-body" class="pelvis-anim" d="" fill="url(#grad-myometrium)" stroke="#9d174d" stroke-width="2" />
+                <path id="svg-endometrium" class="pelvis-anim" d="" fill="#fce7f3" stroke="#db2777" stroke-width="1" />
+                <path id="svg-cervix" class="pelvis-anim" d="" fill="url(#grad-cervix)" stroke="#881337" stroke-width="2" />
+                <path id="svg-cervix-canal" class="pelvis-anim" d="" fill="none" stroke="#ffe4e6" stroke-width="2" stroke-linecap="round" />
+                <text id="lbl-uterus" x="280" y="95" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Útero</text>
+              </g>
+
+              <!-- CÚPULA VAGINAL (MODO HISTERECTOMIZADA) -->
+              <g id="svg-cuff-group" class="pelvis-anim" style="opacity: 0; pointer-events: none;">
+                <path id="svg-cuff-scar" class="pelvis-anim" d="" fill="none" stroke="#7c3aed" stroke-width="4.5" stroke-dasharray="5 3" stroke-linecap="round" />
+                <text id="lbl-cuff" x="280" y="110" font-size="10.5" font-weight="800" fill="#6d28d9" text-anchor="middle">Cúpula Vaginal</text>
+              </g>
+
+              <!-- ========================================================= -->
+              <!-- CORPO PERINEAL (pb)                                       -->
+              <!-- ========================================================= -->
+              <path id="svg-perineal-body" class="pelvis-anim" d="" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8" />
+
+              <!-- ========================================================= -->
+              <!-- PLANO DO HÍMEN (0 cm)                                     -->
+              <!-- ========================================================= -->
+              <line x1="68" y1="300" x2="565" y2="300" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="8 5" />
+              <rect x="435" y="280" width="128" height="18" rx="5" fill="#0f766e" />
+              <text x="499" y="292.5" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">Plano do Hímen (0 cm)</text>
+
+              <!-- Cotas Dinâmicas de gh e pb -->
+              <g id="svg-gh-pb-group" font-size="9.5" font-weight="700">
+                <path id="bracket-gh" class="pelvis-anim" d="" fill="none" stroke="#0d9488" stroke-width="2" />
+                <text id="txt-gh" class="pelvis-anim" x="250" y="330" fill="#0f766e" text-anchor="middle">gh</text>
+
+                <path id="bracket-pb" class="pelvis-anim" d="" fill="none" stroke="#0f766e" stroke-width="2" />
+                <text id="txt-pb" class="pelvis-anim" x="340" y="330" fill="#0f766e" text-anchor="middle">pb</text>
+              </g>
+
+              <!-- Marcadores Interativos dos Pontos POP-Q -->
+              <g id="popq-markers"></g>
+            </svg>
+          </div>
+
+          <!-- Cartão Explicativo em Tempo Real ("O que está acontecendo agora") -->
+          <div id="live-point-explainer" class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-start gap-2.5 text-xs">
+            <span id="explainer-badge" class="shrink-0 px-2 py-0.5 rounded-md font-extrabold bg-blue-100 text-blue-800">Dica</span>
+            <p id="explainer-text" class="text-slate-700 leading-relaxed">
+              Passe o mouse ou clique em qualquer quadrado da grade POP-Q ao lado para destacar o ponto na pelve e ver o efeito biomecânico em tempo real.
+            </p>
+          </div>
+
+          <!-- Banner quando a pelve está oculta no Quiz Difícil -->
+          <div id="pelvis-hidden-banner" class="hidden p-10 text-center bg-slate-50">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-indigo-100 text-indigo-700 text-xl font-bold mb-2">?</div>
+            <p class="text-sm font-bold text-slate-700">Modo Difícil: Apenas Grade POP-Q</p>
+            <p class="text-xs text-slate-500 mt-1">Analise os números da grade ao lado para definir o estágio e a manifestação clínica. A pelve será revelada após sua resposta.</p>
+          </div>
+        </div>
+
+        <!-- Card de Diagnóstico & Estadiamento em Tempo Real (Visível no Laboratório) -->
+        <div id="live-diagnosis-card" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estadiamento Global (ICS)</span>
+              <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                <span id="global-stage-badge" class="px-3 py-1 rounded-full text-sm font-extrabold bg-emerald-100 text-emerald-800">Estágio 0</span>
+                <span id="clinical-diag-text" class="text-sm font-bold text-slate-800">Suporte Anatômico Normal</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-slate-500">Ponto de maior prolapso</span>
+              <p id="max-point-text" class="text-sm font-extrabold text-blue-800">−3 cm</p>
+            </div>
+          </div>
+
+          <!-- Estágios por Compartimento -->
+          <div class="grid grid-cols-3 gap-3 mt-3">
+            <div class="bg-blue-50/60 rounded-xl p-2.5 border border-blue-100 text-center">
+              <span class="text-[11px] font-semibold text-blue-700 block">Anterior (Aa/Ba)</span>
+              <span id="comp-ant-stage" class="text-sm font-extrabold text-slate-900">Estágio 0</span>
+            </div>
+            <div class="bg-purple-50/60 rounded-xl p-2.5 border border-purple-100 text-center">
+              <span class="text-[11px] font-semibold text-purple-700 block">Apical (C/D)</span>
+              <span id="comp-api-stage" class="text-sm font-extrabold text-slate-900">Estágio 0</span>
+            </div>
+            <div class="bg-orange-50/60 rounded-xl p-2.5 border border-orange-100 text-center">
+              <span class="text-[11px] font-semibold text-orange-700 block">Posterior (Ap/Bp)</span>
+              <span id="comp-pos-stage" class="text-sm font-extrabold text-slate-900">Estágio 0</span>
+            </div>
+          </div>
+
+          <!-- Alerta Clínico Sutil -->
+          <div id="clinical-alert-box" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium"></div>
+        </div>
+      </section>
+
+      <!-- COLUNA DIREITA: GRADE POP-Q 3x3 + CONTROLES DO MODO ATIVO -->
+      <section class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- PAINEL DO MODO CONSTRUTOR -->
+        <div id="builder-panel" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">🛠️ Caso de Ambulatório</span>
+            <span id="builder-counter" class="text-xs font-bold bg-white text-indigo-700 px-2.5 py-0.5 rounded-full border border-indigo-200">1 / 8</span>
+          </div>
+          <h3 id="builder-title" class="text-base font-extrabold text-slate-900"></h3>
+          <p id="builder-desc" class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed"></p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button onclick="validateBuilderChallenge()" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shadow-xs">
+              Validar Exame
+            </button>
+            <button onclick="nextBuilderChallenge()" class="px-3 py-2.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
+              Próximo →
+            </button>
+          </div>
+          <div id="builder-feedback" class="hidden mt-3 p-3 rounded-xl text-xs font-medium"></div>
+        </div>
+
+        <!-- PAINEL DO MODO DESAFIO CLÍNICO -->
+        <div id="quiz-panel" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700">🎯 Desafio de Estadiamento</span>
+            <select id="quiz-difficulty" onchange="generateQuizCase()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700">
+              <option value="normal">Normal (Pelve + Grade)</option>
+              <option value="hard-grid">Difícil (Apenas Grade)</option>
+              <option value="hard-pelvis">Difícil (Apenas Pelve)</option>
+            </select>
+          </div>
+
+          <p id="quiz-vignette" class="text-xs sm:text-sm text-slate-700 mt-3 leading-relaxed font-medium"></p>
+
+          <!-- Escolha do Estágio Global -->
+          <div class="mt-4">
+            <label class="text-xs font-bold text-slate-600 block mb-1.5">1. Selecione o Estágio Global (ICS):</label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button onclick="selectQuizStage(0)" data-stage="0" class="quiz-stage-btn py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">0</button>
+              <button onclick="selectQuizStage(1)" data-stage="1" class="quiz-stage-btn py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">I</button>
+              <button onclick="selectQuizStage(2)" data-stage="2" class="quiz-stage-btn py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">II</button>
+              <button onclick="selectQuizStage(3)" data-stage="3" class="quiz-stage-btn py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">III</button>
+              <button onclick="selectQuizStage(4)" data-stage="4" class="quiz-stage-btn py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">IV</button>
+            </div>
+          </div>
+
+          <!-- Escolha da Manifestação Principal -->
+          <div class="mt-4">
+            <label class="text-xs font-bold text-slate-600 block mb-1.5">2. Manifestação Clínica Principal:</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="selectQuizComp('Normal')" data-comp="Normal" class="quiz-comp-btn py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">Normal (Sem prolapso)</button>
+              <button onclick="selectQuizComp('Anterior')" data-comp="Anterior" class="quiz-comp-btn py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">Cistocele (Anterior)</button>
+              <button onclick="selectQuizComp('Apical')" data-comp="Apical" class="quiz-comp-btn py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">Apical (Útero / Cúpula)</button>
+              <button onclick="selectQuizComp('Posterior')" data-comp="Posterior" class="quiz-comp-btn py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">Retocele (Posterior)</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2 mt-4">
+            <button id="btn-submit-quiz" onclick="submitQuizAnswer()" class="flex-1 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition shadow-xs">
+              Confirmar Resposta
+            </button>
+            <button id="btn-next-quiz" onclick="generateQuizCase()" class="hidden flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shadow-xs">
+              Próximo Caso →
+            </button>
+          </div>
+
+          <div id="quiz-feedback" class="hidden mt-3 p-3 rounded-xl text-xs leading-relaxed"></div>
+        </div>
+
+        <!-- CARD DA GRADE POP-Q 3x3 INTERATIVA -->
+        <div id="popq-grid-card" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Grade POP-Q Oficial (3×3)</h2>
+              <p class="text-[11px] text-slate-500">Valores em cm • <span class="text-blue-700 font-semibold">Ant</span> · <span class="text-purple-700 font-semibold">Apical</span> · <span class="text-orange-700 font-semibold">Post</span> · <span class="text-teal-700 font-semibold">Med</span></p>
+            </div>
+            <!-- Toggle Histerectomizada -->
+            <label id="hyst-toggle-wrap" class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+              <input type="checkbox" id="chk-hyst" onchange="toggleHysterectomy(this.checked)" class="w-4 h-4 rounded text-purple-700 focus:ring-purple-600" />
+              <span class="text-xs font-bold text-slate-700">Histerectomizada</span>
+            </label>
+          </div>
+
+          <!-- Grade 3x3 -->
+          <div id="popq-grid-container" class="grid grid-cols-3 gap-2.5 mt-3">
+            <!-- Renderizado via JS -->
+          </div>
+
+          <!-- Banner quando a grade está oculta no Quiz Difícil -->
+          <div id="grid-hidden-banner" class="hidden py-8 text-center">
+            <p class="text-sm font-bold text-slate-700">Modo Difícil: Apenas Pelve</p>
+            <p class="text-xs text-slate-500 mt-1">Observe a régua em centímetros e a posição dos órgãos no corte sagital à esquerda.</p>
+          </div>
+        </div>
+
+        <!-- CASOS CLÁSSICOS (LABORATÓRIO) -->
+        <div id="presets-card" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">Casos Clássicos Prontos</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="applyPreset('normal')" class="text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition">
+              <span class="block text-xs font-bold text-slate-800">Normal (Estágio 0)</span>
+              <span class="block text-[10px] text-slate-500">Suporte preservado</span>
+            </button>
+            <button onclick="applyPreset('cistocele2')" class="text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition">
+              <span class="block text-xs font-bold text-blue-900">Cistocele Estágio II</span>
+              <span class="block text-[10px] text-slate-500">Ba +1, parede anterior</span>
+            </button>
+            <button onclick="applyPreset('retocele3')" class="text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-orange-500 hover:bg-orange-50/40 transition">
+              <span class="block text-xs font-bold text-orange-900">Retocele Estágio III</span>
+              <span class="block text-[10px] text-slate-500">Bp +3, parede posterior</span>
+            </button>
+            <button onclick="applyPreset('uterino3')" class="text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-purple-500 hover:bg-purple-50/40 transition">
+              <span class="block text-xs font-bold text-purple-900">Prolapso Uterino III</span>
+              <span class="block text-[10px] text-slate-500">C +4, D +1</span>
+            </button>
+            <button onclick="applyPreset('procidencia4')" class="text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-rose-500 hover:bg-rose-50/40 transition">
+              <span class="block text-xs font-bold text-rose-900">Procidência Total IV</span>
+              <span class="block text-[10px] text-slate-500">Eversão completa</span>
+            </button>
+            <button onclick="applyPreset('alongamento')" class="text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 transition">
+              <span class="block text-xs font-bold text-indigo-900">Alongamento de Colo</span>
+              <span class="block text-[10px] text-slate-500">C +1 com D −7</span>
+            </button>
+            <button onclick="applyPreset('cupula2')" class="col-span-2 text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-purple-500 hover:bg-purple-50/40 transition">
+              <span class="block text-xs font-bold text-purple-900">Prolapso de Cúpula Vaginal (Pós-Histerectomia)</span>
+              <span class="block text-[10px] text-slate-500">Estágio II • Útero ausente e Ponto D desativado</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: COLA RÁPIDA POP-Q (ICS)                                        -->
+  <!-- ===================================================================== -->
+  <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+        <h3 class="text-base font-extrabold text-teal-900">Cola Rápida — Classificação POP-Q (ICS)</h3>
+        <button onclick="closeCheatSheet()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700">
+        <div class="bg-teal-50 border border-teal-200 rounded-xl p-3">
+          <p class="font-bold text-teal-900">Regra de Ouro:</p>
+          <p class="mt-1"><strong>Plano do Hímen = 0 cm</strong>. Negativos (−) estão acima (internos) e positivos (+) estão abaixo (exteriorizados). Apenas o <strong>tvl</strong> é medido em repouso.</p>
+        </div>
+        <table class="w-full border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-800">
+              <th class="border border-slate-200 p-2 text-left">Estágio</th>
+              <th class="border border-slate-200 p-2 text-left">Critério Oficial (Ponto de maior prolapso)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-slate-200 p-2 font-bold">Estágio 0</td><td class="border border-slate-200 p-2">Aa, Ba, Ap, Bp = −3 cm e C/D entre −tvl e −(tvl − 2) cm.</td></tr>
+            <tr><td class="border border-slate-200 p-2 font-bold">Estágio I</td><td class="border border-slate-200 p-2">Ponto mais distal <strong>&lt; −1 cm</strong> (mais de 1 cm acima do hímen).</td></tr>
+            <tr><td class="border border-slate-200 p-2 font-bold">Estágio II</td><td class="border border-slate-200 p-2">Ponto mais distal entre <strong>−1 cm e +1 cm</strong> (inclusive).</td></tr>
+            <tr><td class="border border-slate-200 p-2 font-bold">Estágio III</td><td class="border border-slate-200 p-2">Ponto mais distal <strong>&gt; +1 cm</strong> e <strong>&lt; +(tvl − 2) cm</strong>.</td></tr>
+            <tr><td class="border border-slate-200 p-2 font-bold">Estágio IV</td><td class="border border-slate-200 p-2">Eversão completa: ponto mais distal <strong>&ge; +(tvl − 2) cm</strong>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT PRINCIPAL                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DADOS DIDÁTICOS DOS 9 QUADRADOS (TUTORIAL + DESTAQUE AO VIVO)
+    // =========================================================================
+    const POPQ_DOCS = {
+      Aa: {
+        name: 'Ponto Aa (Parede Vaginal Anterior Distal)',
+        comp: 'Anterior',
+        badgeClass: 'bg-blue-100 text-blue-800',
+        range: '−3 cm a +3 cm',
+        what: 'Localizado na linha média da parede vaginal anterior, exatamente 3 cm proximal ao meato uretral externo (corresponde aproximadamente à junção uretrovesical).',
+        effect: 'Ao aumentar Aa, a uretra proximal e a base da bexiga descem em direção ao introito vaginal, formando abaulamento anterior distal.',
+        tip: 'Como fica fixo a 3 cm do meato, Aa NUNCA pode ser menor que −3 cm nem maior que +3 cm (mesmo na eversão total).'
+      },
+      Ba: {
+        name: 'Ponto Ba (Ponto Mais Distal da Parede Anterior)',
+        comp: 'Anterior',
+        badgeClass: 'bg-blue-100 text-blue-800',
+        range: '−3 cm a +tvl',
+        what: 'Representa a posição mais distal (mais prolapsada) de qualquer parte da parede vaginal anterior entre o ponto Aa e o fórnice anterior (ou cúpula).',
+        effect: 'Ao aumentar Ba, a bexiga hernia progressivamente através da parede vaginal anterior, gerando a cistocele clássica.',
+        tip: 'Por definição matemática, Ba é sempre maior ou igual a Aa (Ba ≥ Aa). Na ausência de prolapso, Ba = −3 cm.'
+      },
+      C: {
+        name: 'Ponto C (Colo Uterino ou Cúpula Vaginal)',
+        comp: 'Apical',
+        badgeClass: 'bg-purple-100 text-purple-800',
+        range: '−tvl a +tvl',
+        what: 'Representa a borda mais distal do colo uterino (cérvice) ou a cicatriz da cúpula vaginal em pacientes submetidas à histerectomia total.',
+        effect: 'Ao aumentar C, o útero (ou a cúpula) desce pelo canal vaginal. Se D descer junto, há falha real dos ligamentos uterossacros; se D ficar alto, o colo se alonga.',
+        tip: 'Sempre compare C com D! C baixo (+1) com D alto (−7) é pegadinha clássica de Alongamento Hipertrófico do Colo.'
+      },
+      gh: {
+        name: 'Hiato Genital (gh)',
+        comp: 'Medida',
+        badgeClass: 'bg-teal-100 text-teal-800',
+        range: 'Sempre positivo (ex: 2 a 8 cm)',
+        what: 'Distância em centímetros do meio do meato uretral externo até a linha média posterior do hímen (fúrcula).',
+        effect: 'Ao aumentar gh, o introito vaginal alarga-se no gráfico, refletindo lesão/avulsão do músculo levantador do ânus e facilitando a exteriorização de prolapsos.',
+        tip: 'Hiato genital muito amplo (ex: ≥ 6 cm) é fator de risco para expulsão recorrente de pessários vaginais.'
+      },
+      pb: {
+        name: 'Corpo Perineal (pb)',
+        comp: 'Medida',
+        badgeClass: 'bg-teal-100 text-teal-800',
+        range: 'Sempre positivo (ex: 1 a 6 cm)',
+        what: 'Distância da margem posterior do hiato genital até o centro da abertura anal.',
+        effect: 'Ao diminuir pb, o suporte fibromuscular entre a vagina e o ânus (Nível III de DeLancey) fica encurtado/adelgaçado, predispondo à retocele.',
+        tip: 'Junto com gh e tvl, compõe a linha do meio da grade e nunca recebe sinal negativo.'
+      },
+      tvl: {
+        name: 'Comprimento Vaginal Total (tvl)',
+        comp: 'Medida',
+        badgeClass: 'bg-teal-100 text-teal-800',
+        range: 'Sempre positivo (habitual 7 a 11 cm)',
+        what: 'Maior profundidade da vagina em centímetros quando o ponto C ou D está totalmente reduzido à sua posição anatômica normal.',
+        effect: 'Define o limite máximo de descida dos pontos Ba, Bp, C e D e estabelece o ponto de corte do Estágio IV: +(tvl − 2) cm.',
+        tip: 'É a ÚNICA medida do POP-Q obtida em REPOUSO (sem manobra de Valsalva) e com o prolapso reduzido.'
+      },
+      Ap: {
+        name: 'Ponto Ap (Parede Vaginal Posterior Distal)',
+        comp: 'Posterior',
+        badgeClass: 'bg-orange-100 text-orange-800',
+        range: '−3 cm a +3 cm',
+        what: 'Localizado na linha média da parede vaginal posterior, 3 cm proximal ao hímen.',
+        effect: 'Ao aumentar Ap, a porção distal do reto abaula em direção ao introito vaginal, caracterizando retocele distal.',
+        tip: 'Assim como Aa, o ponto Ap só pode variar entre −3 cm e +3 cm.'
+      },
+      Bp: {
+        name: 'Ponto Bp (Ponto Mais Distal da Parede Posterior)',
+        comp: 'Posterior',
+        badgeClass: 'bg-orange-100 text-orange-800',
+        range: '−3 cm a +tvl',
+        what: 'Posição mais distal de qualquer segmento da parede vaginal posterior entre Ap e o fórnice posterior (ou cúpula).',
+        effect: 'Ao aumentar Bp, o reto hernia acentuadamente para dentro/fora da vagina (retocele) e, em graus altos, alças intestinais podem insinuar-se superiormente.',
+        tip: 'Sempre Bp ≥ Ap. Na ausência de prolapso posterior, Bp = −3 cm.'
+      },
+      D: {
+        name: 'Ponto D (Fórnice Posterior / Fundo de Saco)',
+        comp: 'Apical',
+        badgeClass: 'bg-purple-100 text-purple-800',
+        range: '−tvl a +tvl (omitido na histerectomia)',
+        what: 'Localização do fórnice posterior (fundo de saco de Douglas), onde se inserem os ligamentos uterossacros no colo posterior.',
+        effect: 'Ao aumentar D, os ligamentos uterossacros (Nível I) estiram-se no gráfico e o fundo de saco desce, favorecendo prolapso uterino verdadeiro e enterocele.',
+        tip: 'Em pacientes submetidas à histerectomia total, o ponto D NÃO EXISTE e deve ser omitido (—) na grade.'
+      }
+    };
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL
+    // =========================================================================
+    let state = {
+      Aa: -3, Ba: -3, C: -8,
+      gh: 3,  pb: 3,  tvl: 9,
+      Ap: -3, Bp: -3, D: -9,
+      hysterectomized: false
+    };
+
+    let currentMode = 'lab'; // 'tutorial' | 'lab' | 'quiz' | 'builder'
+    let activeTutModule = 1;
+    let selectedTutKey = 'Aa';
+    let highlightedKey = null;
+    let showLabels = true;
+    let xp = 0;
+    let streak = 0;
+
+    let quizState = {
+      selectedStage: null,
+      selectedComp: null,
+      answered: false,
+      expectedStage: 0,
+      expectedComp: 'Normal'
+    };
+
+    let builderIndex = 0;
+    let builderSolved = new Set();
+
+    // =========================================================================
+    // 3. PRESETS CLÍNICOS
+    // =========================================================================
+    const PRESETS = {
+      normal:       { Aa: -3, Ba: -3, C: -8, gh: 3, pb: 3, tvl: 9, Ap: -3, Bp: -3, D: -9, hysterectomized: false },
+      cistocele2:   { Aa: 0,  Ba: 1,  C: -6, gh: 4, pb: 3, tvl: 9, Ap: -3, Bp: -3, D: -8, hysterectomized: false },
+      retocele3:    { Aa: -2, Ba: -2, C: -7, gh: 5, pb: 2, tvl: 9, Ap: 2,  Bp: 3,  D: -8, hysterectomized: false },
+      uterino3:     { Aa: 1,  Ba: 2,  C: 4,  gh: 5, pb: 2, tvl: 9, Ap: -1, Bp: -1, D: 1,  hysterectomized: false },
+      procidencia4: { Aa: 3,  Ba: 7,  C: 8,  gh: 7, pb: 2, tvl: 9, Ap: 3,  Bp: 7,  D: 6,  hysterectomized: false },
+      alongamento:  { Aa: 0,  Ba: 1,  C: 1,  gh: 4, pb: 3, tvl: 9, Ap: -2, Bp: -2, D: -7, hysterectomized: false },
+      cupula2:      { Aa: -1, Ba: -1, C: 1,  gh: 4, pb: 3, tvl: 8, Ap: -2, Bp: -2, D: -8, hysterectomized: true  }
+    };
+
+    // =========================================================================
+    // 4. DESAFIOS DO MODO CONSTRUTOR
+    // =========================================================================
+    const BUILDER_CHALLENGES = [
+      {
+        title: "Multípara com Splinting Evacuatório",
+        desc: "Paciente de 63 anos, G4P4, relata sensação de bola na vagina e necessidade de comprimir a parede vaginal posterior com o dedo para evacuar. Reproduza uma Retocele Estágio II isolada (anterior e apical em Estágio 0 ou I).",
+        validate: (s, calc) => {
+          const ok = calc.globalStage === 2 && calc.compStages.posterior === 2 && calc.compStages.anterior <= 1 && calc.compStages.apical <= 1;
+          return {
+            ok,
+            msg: ok
+              ? "Perfeito! Ap/Bp entre −1 e +1 cm reproduzem a retocele Estágio II isolada."
+              : "Ajuste Ap/Bp para ficarem entre −1 e +1 cm, mantendo parede anterior e ápice acima de −1 cm."
+          };
+        }
+      },
+      {
+        title: "Idosa Histerectomizada com Eversão Total",
+        desc: "Paciente de 78 anos, histerectomizada há 15 anos, com eversão completa da cúpula vaginal e tvl = 8 cm. Ative 'Histerectomizada', configure tvl = 8 cm e monte um Prolapso de Cúpula Estágio IV.",
+        validate: (s, calc) => {
+          const ok = s.hysterectomized && s.tvl === 8 && calc.globalStage === 4 && s.C >= 6;
+          return {
+            ok,
+            msg: ok
+              ? "Excelente! Com tvl = 8 cm, o corte do Estágio IV é +(8 − 2) = +6 cm e o ponto D fica omitido."
+              : "Marque 'Histerectomizada', ajuste tvl = 8 cm e coloque C ≥ +6 cm."
+          };
+        }
+      },
+      {
+        title: "Cistocele Volumosa (Estágio III)",
+        desc: "Paciente de 60 anos com abaulamento anterior além do hímen e jato urinário fraco, sem queda apical ou posterior. Monte uma Cistocele Estágio III isolada.",
+        validate: (s, calc) => {
+          const ok = calc.globalStage === 3 && calc.compStages.anterior === 3 && calc.compStages.apical <= 1 && calc.compStages.posterior <= 1;
+          return {
+            ok,
+            msg: ok
+              ? "Correto! Ba > +1 cm e < +(tvl − 2) cm define Cistocele Estágio III."
+              : "Coloque Ba > +1 cm (mas menor que tvl − 2), mantendo C, D, Ap e Bp em Estágio 0 ou I."
+          };
+        }
+      },
+      {
+        title: "Alongamento Hipertrófico do Colo",
+        desc: "Paciente com colo uterino visível no introito (C entre −1 e +1 cm), mas com ligamentos uterossacros preservados (ponto D em −6 cm ou mais negativo). Não marque histerectomizada.",
+        validate: (s, calc) => {
+          const ok = !s.hysterectomized && s.C >= -1 && s.C <= 1 && s.D <= -6;
+          return {
+            ok,
+            msg: ok
+              ? "Brilhante! Observe no gráfico como o colo se alonga enquanto o corpo uterino e o ponto D permanecem altos."
+              : "Desmarque Histerectomizada, deixe C entre −1 e +1 cm e mantenha D ≤ −6 cm."
+          };
+        }
+      },
+      {
+        title: "Prolapso Uterino Estágio III",
+        desc: "Paciente de 68 anos com descida real do útero e estiramento dos ligamentos uterossacros. Monte um Prolapso Uterino Estágio III (C > +1 cm e < tvl − 2, com D também descido ≥ −1 cm).",
+        validate: (s, calc) => {
+          const ok = !s.hysterectomized && calc.compStages.apical === 3 && s.C > 1 && s.D >= -1;
+          return {
+            ok,
+            msg: ok
+              ? "Muito bem! A descida conjunta de C e D confirma falência do Nível I de DeLancey."
+              : "Desmarque Histerectomizada, coloque C em Estágio III (> +1 e < tvl − 2) e desça D para ≥ −1 cm."
+          };
+        }
+      },
+      {
+        title: "Exame Normal (Estágio 0)",
+        desc: "Paciente nulípara de 25 anos em consulta de rotina. Configure todos os pontos para preencher estritamente o Estágio 0 da ICS.",
+        validate: (s, calc) => {
+          const ok = calc.globalStage === 0;
+          return {
+            ok,
+            msg: ok
+              ? "Exato! Aa, Ba, Ap e Bp em −3 cm e C/D ≤ −(tvl − 2) cm."
+              : "Para Estágio 0, Aa, Ba, Ap e Bp devem ser −3 cm e C/D devem estar ≤ −(tvl − 2) cm."
+          };
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 5. VALIDAÇÃO MATEMÁTICA E CÁLCULO ICS
+    // =========================================================================
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function enforceConstraints(changedKey) {
+      state.tvl = clamp(state.tvl, 6, 12);
+      state.gh  = clamp(state.gh, 1, 8);
+      state.pb  = clamp(state.pb, 1, 6);
+      state.Aa  = clamp(state.Aa, -3, 3);
+      state.Ap  = clamp(state.Ap, -3, 3);
+
+      if (changedKey === 'Aa' && state.Ba < state.Aa) state.Ba = state.Aa;
+      state.Ba = clamp(state.Ba, Math.max(-3, state.Aa), state.tvl);
+
+      if (changedKey === 'Ap' && state.Bp < state.Ap) state.Bp = state.Ap;
+      state.Bp = clamp(state.Bp, Math.max(-3, state.Ap), state.tvl);
+
+      state.C = clamp(state.C, -state.tvl, state.tvl);
+      state.D = clamp(state.D, -state.tvl, state.tvl);
+    }
+
+    function stageFromMax(maxVal, tvl, isZero) {
+      if (isZero) return 0;
+      if (maxVal < -1) return 1;
+      if (maxVal <= 1) return 2;
+      if (maxVal < (tvl - 2)) return 3;
+      return 4;
+    }
+
+    function calculatePOPQ(s) {
+      const antMax = Math.max(s.Aa, s.Ba);
+      const posMax = Math.max(s.Ap, s.Bp);
+      const apiMax = s.hysterectomized ? s.C : Math.max(s.C, s.D);
+
+      const antZero = (s.Aa === -3 && s.Ba === -3);
+      const posZero = (s.Ap === -3 && s.Bp === -3);
+      const apiZero = s.hysterectomized
+        ? (s.C <= -(s.tvl - 2))
+        : (s.C <= -(s.tvl - 2) && s.D <= -(s.tvl - 2));
+
+      const compStages = {
+        anterior:  stageFromMax(antMax, s.tvl, antZero),
+        apical:    stageFromMax(apiMax, s.tvl, apiZero),
+        posterior: stageFromMax(posMax, s.tvl, posZero)
+      };
+
+      const globalZero = antZero && posZero && apiZero;
+      const globalMax = Math.max(antMax, apiMax, posMax);
+      const globalStage = stageFromMax(globalMax, s.tvl, globalZero);
+
+      let predominant = 'Normal';
+      if (globalStage > 0) {
+        if (apiMax >= antMax && apiMax >= posMax) predominant = 'Apical';
+        else if (antMax >= posMax) predominant = 'Anterior';
+        else predominant = 'Posterior';
+      }
+
+      const diagnoses = [];
+      const isElongation = !s.hysterectomized && (s.C - s.D >= 4) && (s.D <= -4) && (s.C >= -1);
+      const hasEnteroceleSign = (!s.hysterectomized && s.D >= -1) || (s.hysterectomized && s.C >= 1 && s.Bp >= 2);
+
+      if (globalStage === 0) {
+        diagnoses.push("Suporte Anatômico Normal");
+      } else {
+        if (globalStage === 4 && compStages.apical === 4) {
+          diagnoses.push(s.hysterectomized ? "Eversão Total de Cúpula Vaginal" : "Procidência Uterina Total");
+        } else {
+          if (compStages.anterior >= 2 || (globalStage === 1 && compStages.anterior === 1)) {
+            diagnoses.push(`Cistocele (Est. ${toRoman(compStages.anterior)})`);
+          }
+          if (isElongation) {
+            diagnoses.push("Alongamento Hipertrófico do Colo");
+          } else if (compStages.apical >= 2 || (globalStage === 1 && compStages.apical === 1)) {
+            diagnoses.push(s.hysterectomized
+              ? `Prolapso de Cúpula (Est. ${toRoman(compStages.apical)})`
+              : `Prolapso Uterino (Est. ${toRoman(compStages.apical)})`);
+          }
+          if (compStages.posterior >= 2 || (globalStage === 1 && compStages.posterior === 1)) {
+            diagnoses.push(`Retocele (Est. ${toRoman(compStages.posterior)})`);
+          }
+        }
+      }
+
+      return { globalStage, globalMax, compStages, predominant, isElongation, hasEnteroceleSign, diagnosisText: diagnoses.join(" + ") };
+    }
+
+    function toRoman(n) { return ['0', 'I', 'II', 'III', 'IV'][n] || '0'; }
+    function fmtCm(v) { return v > 0 ? `+${v}` : (v < 0 ? `−${Math.abs(v)}` : '0'); }
+
+    // =========================================================================
+    // 6. RENDERIZAÇÃO DO ATLAS ANATÔMICO SVG (ESTILO NETTER)
+    // =========================================================================
+    const HYMEN_Y = 300;
+    const PX_PER_CM = 16.5;
+
+    function cmToY(cm) {
+      return HYMEN_Y + cm * PX_PER_CM;
+    }
+
+    function buildRuler() {
+      const g = document.getElementById('ruler-group');
+      let html = '';
+      // Eixo vertical da régua
+      html += `<line x1="62" y1="${cmToY(-10)}" x2="62" y2="${cmToY(10)}" stroke="#cbd5e1" stroke-width="1.5" />`;
+      // Rótulos de orientação
+      html += `<text x="36" y="${cmToY(-10) - 8}" text-anchor="middle" font-size="8.5" fill="#059669">INTERNO (−)</text>`;
+      html += `<text x="36" y="${cmToY(10) + 12}" text-anchor="middle" font-size="8.5" fill="#e11d48">EXTERNO (+)</text>`;
+
+      for (let cm = -10; cm <= 10; cm += 2) {
+        const y = cmToY(cm);
+        const isZero = cm === 0;
+        const color = isZero ? '#0f766e' : (cm < 0 ? '#64748b' : '#be123c');
+        html += `<line x1="${isZero ? 50 : 54}" y1="${y}" x2="${isZero ? 68 : 62}" y2="${y}" stroke="${color}" stroke-width="${isZero ? 2.2 : 1.2}" />`;
+        html += `<text x="48" y="${y + 3.5}" text-anchor="end" fill="${color}">${fmtCm(cm)}</text>`;
+      }
+      g.innerHTML = html;
+    }
+
+    function renderPelvisSVG() {
+      const s = state;
+      const yAa = cmToY(s.Aa);
+      const yBa = cmToY(s.Ba);
+      const yC  = cmToY(s.C);
+      const yD  = cmToY(s.hysterectomized ? s.C : s.D);
+      const yAp = cmToY(s.Ap);
+      const yBp = cmToY(s.Bp);
+
+      // Hiato genital (gh) e corpo perineal (pb)
+      const ghPx = 28 + s.gh * 7.5;
+      const pbPx = 24 + s.pb * 7.5;
+      const xIntroAnt = 262 - ghPx / 2;
+      const xIntroPos = 262 + ghPx / 2;
+
+      // Posições X anatômicas dinâmicas
+      const xAa = xIntroAnt + 10 + Math.max(0, s.Aa + 3) * 3.2;
+      const xBa = xIntroAnt + 20 + Math.max(0, s.Ba + 3) * 2.2;
+      const xC  = 285 - Math.max(0, s.C + 4) * 1.6;
+      const xD  = 332 - Math.max(0, (s.hysterectomized ? s.C : s.D) + 4) * 1.8;
+      const xAp = xIntroPos - 10 - Math.max(0, s.Ap + 3) * 3.2;
+      const xBp = xIntroPos - 18 - Math.max(0, s.Bp + 3) * 2.2;
+
+      const antTopX = xC - 16;
+      const antTopY = Math.min(yC - 6, yBa - 10);
+      const postTopX = s.hysterectomized ? xC + 16 : xD;
+      const postTopY = s.hysterectomized ? Math.min(yC - 6, yBp - 10) : yD;
+
+      // 1. Parede Vaginal Anterior, Posterior, Lúmen e Pregas (Rugae)
+      const dAnt = `M ${xIntroAnt} ${HYMEN_Y} Q ${xAa} ${yAa} ${xBa} ${yBa} T ${antTopX} ${antTopY}`;
+      const dPost = `M ${xIntroPos} ${HYMEN_Y} Q ${xAp} ${yAp} ${xBp} ${yBp} T ${postTopX} ${postTopY}`;
+      const dLumen = `M ${xIntroAnt} ${HYMEN_Y} Q ${xAa} ${yAa} ${xBa} ${yBa} T ${antTopX} ${antTopY} L ${postTopX} ${postTopY} Q ${xBp} ${yBp} ${xAp} ${yAp} L ${xIntroPos} ${HYMEN_Y} Z`;
+      const midX1 = (xIntroAnt + xIntroPos) / 2;
+      const midX2 = (antTopX + postTopX) / 2;
+      const dRugae = `M ${midX1} ${HYMEN_Y - 12} Q ${(xBa + xBp) / 2} ${(yBa + yBp) / 2} ${midX2} ${(antTopY + postTopY) / 2 + 10}`;
+
+      document.getElementById('svg-ant-wall').setAttribute('d', dAnt);
+      document.getElementById('svg-post-wall').setAttribute('d', dPost);
+      document.getElementById('svg-vagina-lumen').setAttribute('d', dLumen);
+      document.getElementById('svg-vagina-rugae').setAttribute('d', dRugae);
+
+      // 2. Bexiga (Detrusor + Lúmen) e Uretra
+      const bladderDrop = Math.max(0, s.Ba + 3) * 10.5;
+      const bTopY = 152 + bladderDrop * 0.42;
+      const bBotY = Math.max(yBa + 6, 248);
+      const dBladderWall = `M 164 ${bTopY + 34}
+                            C 164 ${bTopY - 14}, 248 ${bTopY - 16}, ${antTopX - 6} ${Math.min(bTopY + 28, yBa - 12)}
+                            Q ${xBa - 4} ${yBa + 5} ${xAa - 4} ${Math.max(yAa, bBotY - 10)}
+                            Q 192 ${bBotY + 4} 164 ${bTopY + 34} Z`;
+      const dBladderLumen = `M 174 ${bTopY + 34}
+                             C 174 ${bTopY - 4}, 242 ${bTopY - 6}, ${antTopX - 14} ${Math.min(bTopY + 28, yBa - 16)}
+                             Q ${xBa - 12} ${yBa - 3} ${xAa - 12} ${Math.max(yAa - 6, bBotY - 16)}
+                             Q 195 ${bBotY - 6} 174 ${bTopY + 34} Z`;
+      document.getElementById('svg-bladder-wall').setAttribute('d', dBladderWall);
+      document.getElementById('svg-bladder-lumen').setAttribute('d', dBladderLumen);
+      document.getElementById('lbl-bladder').setAttribute('y', Math.min(255, bTopY + 42));
+
+      const dUrethra = `M 196 ${Math.min(272, bBotY - 4)} Q 202 288 ${xIntroAnt - 10} ${HYMEN_Y + 3}`;
+      document.getElementById('svg-urethra').setAttribute('d', dUrethra);
+      document.getElementById('svg-urethra-lumen').setAttribute('d', dUrethra);
+
+      // 3. Ligamento Uterossacro (Nível I de DeLancey: conecta D/C ao Sacro S3)
+      const ligStartX = s.hysterectomized ? xC + 10 : xD;
+      const ligStartY = s.hysterectomized ? yC - 8 : yD - 4;
+      const dLig = `M ${ligStartX} ${ligStartY} Q ${(ligStartX + 478) / 2} ${Math.min(ligStartY, 175) - 18} 478 175`;
+      document.getElementById('svg-ligament-us').setAttribute('d', dLig);
+      document.getElementById('lbl-ligament').setAttribute('x', (ligStartX + 478) / 2);
+      document.getElementById('lbl-ligament').setAttribute('y', Math.min(ligStartY, 175) - 24);
+
+      // 4. Útero (Miométrio + Endométrio + Colo) OU Cúpula Vaginal
+      const uterusGroup = document.getElementById('svg-uterus-group');
+      const cuffGroup = document.getElementById('svg-cuff-group');
+
+      if (s.hysterectomized) {
+        uterusGroup.style.opacity = '0';
+        cuffGroup.style.opacity = '1';
+        const dCuff = `M ${antTopX} ${antTopY} Q ${xC} ${yC - 10} ${postTopX} ${postTopY}`;
+        document.getElementById('svg-cuff-scar').setAttribute('d', dCuff);
+        document.getElementById('lbl-cuff').setAttribute('x', xC);
+        document.getElementById('lbl-cuff').setAttribute('y', yC - 18);
+      } else {
+        uterusGroup.style.opacity = '1';
+        cuffGroup.style.opacity = '0';
+
+        // Se C desce muito enquanto D permanece alto, o colo se alonga visualmente
+        const cervixTopY = Math.min(yD - 8, yC - 26);
+        const fundusY = cervixTopY - 62;
+        const fundusX = xD - 30;
+
+        const dUterusBody = `M ${xC - 17} ${cervixTopY}
+                             C ${fundusX - 46} ${cervixTopY - 22}, ${fundusX - 50} ${fundusY - 12}, ${fundusX + 6} ${fundusY}
+                             C ${fundusX + 52} ${fundusY + 10}, ${xD + 16} ${cervixTopY - 18}, ${xC + 17} ${cervixTopY} Z`;
+        const dEndometrium = `M ${xC - 4} ${cervixTopY - 4}
+                              L ${fundusX - 18} ${fundusY + 20}
+                              Q ${fundusX + 4} ${fundusY + 14} ${fundusX + 18} ${fundusY + 22}
+                              L ${xC + 4} ${cervixTopY - 4} Z`;
+        const dCervix = `M ${xC - 14} ${cervixTopY}
+                         L ${xC - 12} ${yC}
+                         Q ${xC} ${yC + 11} ${xC + 12} ${yC}
+                         L ${xC + 14} ${cervixTopY} Z`;
+        const dCervixCanal = `M ${xC} ${cervixTopY - 2} L ${xC} ${yC + 4}`;
+
+        document.getElementById('svg-uterus-body').setAttribute('d', dUterusBody);
+        document.getElementById('svg-endometrium').setAttribute('d', dEndometrium);
+        document.getElementById('svg-cervix').setAttribute('d', dCervix);
+        document.getElementById('svg-cervix-canal').setAttribute('d', dCervixCanal);
+        document.getElementById('lbl-uterus').setAttribute('x', fundusX);
+        document.getElementById('lbl-uterus').setAttribute('y', fundusY + 28);
+      }
+
+      // 5. Fundo de Saco de Douglas & Enterocele (alça intestinal)
+      const dDouglas = `M ${postTopX} ${postTopY} Q ${postTopX + 28} ${postTopY + 16} ${postTopX + 42} ${postTopY - 30} L ${postTopX + 12} ${postTopY - 42} Z`;
+      document.getElementById('svg-douglas').setAttribute('d', dDouglas);
+
+      const enteroceleGroup = document.getElementById('svg-enterocele-group');
+      const entDrop = Math.max(0, (s.hysterectomized ? s.C : s.D) + 3, s.Bp);
+      const showEnterocele = ((!s.hysterectomized && s.D >= -2) || s.Bp >= 2);
+      enteroceleGroup.style.opacity = showEnterocele ? '0.92' : '0.18';
+      const bowY = postTopY - 12 + (showEnterocele ? 14 : -10);
+      const bowX = postTopX + 20;
+      const dBowel = `M ${bowX - 10} ${bowY - 16}
+                      C ${bowX - 18} ${bowY + 6}, ${bowX + 12} ${bowY + 22}, ${bowX + 18} ${bowY + 2}
+                      C ${bowX + 24} ${bowY - 14}, ${bowX + 4} ${bowY - 24}, ${bowX - 10} ${bowY - 16} Z`;
+      document.getElementById('svg-bowel-loop').setAttribute('d', dBowel);
+      document.getElementById('lbl-enterocele').setAttribute('x', bowX + 4);
+      document.getElementById('lbl-enterocele').setAttribute('y', bowY + 26);
+
+      // 6. Reto e Canal Anal
+      const rectAntTopX = Math.max(postTopX + 22, 365);
+      const dRectWall = `M 455 82
+                         Q 474 185 452 292
+                         L 404 316
+                         Q ${xAp + 14} ${yAp} ${xBp + 14} ${yBp}
+                         Q ${rectAntTopX} ${Math.min(yBp - 25, 175)} 414 82 Z`;
+      const dRectLumen = `M 444 92
+                          Q 460 185 440 286
+                          L 412 308
+                          Q ${xAp + 24} ${yAp} ${xBp + 24} ${yBp}
+                          Q ${rectAntTopX + 10} ${Math.min(yBp - 22, 180)} 424 92 Z`;
+      document.getElementById('svg-rectum-wall').setAttribute('d', dRectWall);
+      document.getElementById('svg-rectum-lumen').setAttribute('d', dRectLumen);
+
+      // 7. Corpo Perineal (pb)
+      const dPB = `M ${xIntroPos} ${HYMEN_Y}
+                   L ${xIntroPos + pbPx} ${HYMEN_Y}
+                   L ${xIntroPos + pbPx - 8} ${HYMEN_Y - 30}
+                   Q ${xIntroPos + pbPx / 2} ${HYMEN_Y - 36} ${xIntroPos + 4} ${HYMEN_Y - 22} Z`;
+      document.getElementById('svg-perineal-body').setAttribute('d', dPB);
+
+      // 8. Cotas Dinâmicas de gh e pb
+      const ghY = HYMEN_Y + 18;
+      const dBracketGh = `M ${xIntroAnt} ${ghY - 5} L ${xIntroAnt} ${ghY} L ${xIntroPos - 2} ${ghY} L ${xIntroPos - 2} ${ghY - 5}`;
+      document.getElementById('bracket-gh').setAttribute('d', dBracketGh);
+      document.getElementById('bracket-gh').setAttribute('stroke', highlightedKey === 'gh' ? '#0f766e' : '#0d9488');
+      document.getElementById('bracket-gh').setAttribute('stroke-width', highlightedKey === 'gh' ? '3.5' : '2');
+      document.getElementById('txt-gh').setAttribute('x', (xIntroAnt + xIntroPos) / 2);
+      document.getElementById('txt-gh').textContent = `gh: ${s.gh} cm`;
+
+      const dBracketPb = `M ${xIntroPos + 2} ${ghY - 5} L ${xIntroPos + 2} ${ghY} L ${xIntroPos + pbPx} ${ghY} L ${xIntroPos + pbPx} ${ghY - 5}`;
+      document.getElementById('bracket-pb').setAttribute('d', dBracketPb);
+      document.getElementById('bracket-pb').setAttribute('stroke', highlightedKey === 'pb' ? '#0f766e' : '#0d9488');
+      document.getElementById('bracket-pb').setAttribute('stroke-width', highlightedKey === 'pb' ? '3.5' : '2');
+      document.getElementById('txt-pb').setAttribute('x', xIntroPos + pbPx / 2 + 2);
+      document.getElementById('txt-pb').textContent = `pb: ${s.pb} cm`;
+
+      // 9. Marcadores dos Pontos POP-Q (Cores por Compartimento)
+      const markers = [
+        { id: 'Aa', x: xAa, y: yAa, color: '#2563eb' },
+        { id: 'Ba', x: xBa, y: yBa, color: '#1d4ed8' },
+        { id: 'C',  x: xC,  y: yC,  color: '#7c3aed' },
+        { id: 'Ap', x: xAp, y: yAp, color: '#ea580c' },
+        { id: 'Bp', x: xBp, y: yBp, color: '#c2410c' }
+      ];
+      if (!s.hysterectomized) {
+        markers.push({ id: 'D', x: xD, y: yD, color: '#6d28d9' });
+      }
+
+      const markersGroup = document.getElementById('popq-markers');
+      markersGroup.innerHTML = markers.map(m => {
+        const isHighlighted = (highlightedKey === m.id);
+        const halo = isHighlighted
+          ? `<circle cx="${m.x}" cy="${m.y}" r="16" fill="${m.color}" class="marker-halo" />`
+          : '';
+        if (!showLabels) {
+          return `${halo}<circle cx="${m.x}" cy="${m.y}" r="${isHighlighted ? 7 : 5}" fill="${m.color}" stroke="#ffffff" stroke-width="1.8" />`;
+        }
+        return `
+          <g class="pelvis-anim" style="cursor:pointer;" onmouseenter="highlightPoint('${m.id}')" onclick="highlightPoint('${m.id}')">
+            ${halo}
+            <circle cx="${m.x}" cy="${m.y}" r="${isHighlighted ? 13 : 11}" fill="${m.color}" stroke="#ffffff" stroke-width="2" />
+            <text x="${m.x}" y="${m.y + 3.5}" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">${m.id}</text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. DESTAQUE INTERATIVO & EXPLICAÇÃO EM TEMPO REAL
+    // =========================================================================
+    function highlightPoint(key) {
+      highlightedKey = key;
+      renderPelvisSVG();
+
+      const doc = POPQ_DOCS[key];
+      if (!doc) return;
+      const badge = document.getElementById('explainer-badge');
+      const text = document.getElementById('explainer-text');
+      badge.className = `shrink-0 px-2 py-0.5 rounded-md font-extrabold ${doc.badgeClass}`;
+      badge.textContent = key;
+      const currentVal = (key === 'D' && state.hysterectomized)
+        ? 'Ausente (histerectomizada)'
+        : `${['gh', 'pb', 'tvl'].includes(key) ? state[key] : fmtCm(state[key])} cm`;
+      text.innerHTML = `<strong>${doc.name} (${currentVal}):</strong> ${doc.effect}`;
+    }
+
+    // =========================================================================
+    // 8. GRADE POP-Q 3x3 INTERATIVA
+    // =========================================================================
+    const GRID_CELLS = [
+      { key: 'Aa',  label: 'Aa',  sub: 'Ant. distal',  color: 'text-blue-700',   ring: 'hover:border-blue-400',   rangeCls: 'range-ant', min: () => -3, max: () => 3 },
+      { key: 'Ba',  label: 'Ba',  sub: 'Ant. máx.',    color: 'text-blue-800',   ring: 'hover:border-blue-400',   rangeCls: 'range-ant', min: () => Math.max(-3, state.Aa), max: () => state.tvl },
+      { key: 'C',   label: 'C',   sub: 'Colo/Cúpula',  color: 'text-purple-700', ring: 'hover:border-purple-400', rangeCls: 'range-api', min: () => -state.tvl, max: () => state.tvl },
+      { key: 'gh',  label: 'gh',  sub: 'Hiato gen.',   color: 'text-teal-700',   ring: 'hover:border-teal-400',   rangeCls: 'range-med', min: () => 1, max: () => 8 },
+      { key: 'pb',  label: 'pb',  sub: 'Corpo perin.', color: 'text-teal-700',   ring: 'hover:border-teal-400',   rangeCls: 'range-med', min: () => 1, max: () => 6 },
+      { key: 'tvl', label: 'tvl', sub: 'Comp. vag.',   color: 'text-teal-800',   ring: 'hover:border-teal-400',   rangeCls: 'range-med', min: () => 6, max: () => 12 },
+      { key: 'Ap',  label: 'Ap',  sub: 'Post. distal', color: 'text-orange-600', ring: 'hover:border-orange-400', rangeCls: 'range-pos', min: () => -3, max: () => 3 },
+      { key: 'Bp',  label: 'Bp',  sub: 'Post. máx.',   color: 'text-orange-700', ring: 'hover:border-orange-400', rangeCls: 'range-pos', min: () => Math.max(-3, state.Ap), max: () => state.tvl },
+      { key: 'D',   label: 'D',   sub: 'Fórnice post.',color: 'text-purple-800', ring: 'hover:border-purple-400', rangeCls: 'range-api', min: () => -state.tvl, max: () => state.tvl }
+    ];
+
+    function renderGrid() {
+      const container = document.getElementById('popq-grid-container');
+      const isReadOnly = (currentMode === 'quiz');
+
+      container.innerHTML = GRID_CELLS.map(cell => {
+        const isDDisabled = (cell.key === 'D' && state.hysterectomized);
+        const val = state[cell.key];
+        const displayVal = isDDisabled
+          ? '—'
+          : (['gh', 'pb', 'tvl'].includes(cell.key) ? `${val}` : fmtCm(val));
+        const isActive = (highlightedKey === cell.key);
+
+        return `
+          <div onmouseenter="highlightPoint('${cell.key}')" onclick="highlightPoint('${cell.key}')"
+               class="rounded-xl border transition-all cursor-pointer ${isDDisabled ? 'bg-slate-100 border-slate-200 opacity-60' : (isActive ? 'bg-white border-blue-500 ring-2 ring-blue-100' : 'bg-slate-50/70 border-slate-200 ' + cell.ring)} p-2.5 flex flex-col items-center justify-between">
+            <div class="w-full flex items-center justify-between">
+              <span class="text-xs font-extrabold ${cell.color}">${cell.label}</span>
+              <span class="text-[10px] text-slate-400 truncate">${cell.sub}</span>
+            </div>
+
+            <div class="text-lg font-extrabold text-slate-900 my-1">${displayVal}</div>
+
+            ${(!isReadOnly && !isDDisabled) ? `
+              <div class="flex items-center gap-1 w-full">
+                <button onclick="event.stopPropagation(); adjustPoint('${cell.key}', -1)" class="flex-1 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition">−</button>
+                <button onclick="event.stopPropagation(); adjustPoint('${cell.key}', 1)" class="flex-1 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition">+</button>
+              </div>
+              <input type="range" min="${cell.min()}" max="${cell.max()}" step="1" value="${val}"
+                oninput="setPoint('${cell.key}', parseInt(this.value, 10))"
+                onclick="event.stopPropagation()"
+                class="w-full h-1.5 mt-1.5 cursor-pointer ${cell.rangeCls}" />
+            ` : `
+              <div class="text-[10px] text-slate-400 font-medium mt-1">${isDDisabled ? 'Ausente' : 'cm'}</div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adjustPoint(key, delta) {
+      highlightedKey = key;
+      state[key] += delta;
+      enforceConstraints(key);
+      updateAll();
+      highlightPoint(key);
+    }
+
+    function setPoint(key, val) {
+      highlightedKey = key;
+      state[key] = val;
+      enforceConstraints(key);
+      updateAll();
+      highlightPoint(key);
+    }
+
+    function toggleHysterectomy(checked) {
+      state.hysterectomized = checked;
+      updateAll();
+    }
+
+    function toggleLabels() {
+      showLabels = !showLabels;
+      document.getElementById('btn-toggle-labels').textContent = showLabels ? 'Ocultar rótulos' : 'Mostrar rótulos';
+      renderPelvisSVG();
+    }
+
+    // =========================================================================
+    // 9. CARD DE DIAGNÓSTICO EM TEMPO REAL
+    // =========================================================================
+    function renderDiagnosisCard() {
+      const calc = calculatePOPQ(state);
+      const badge = document.getElementById('global-stage-badge');
+      badge.textContent = `Estágio ${toRoman(calc.globalStage)}`;
+
+      const stageColors = [
+        'bg-emerald-100 text-emerald-800',
+        'bg-teal-100 text-teal-800',
+        'bg-amber-100 text-amber-800',
+        'bg-orange-100 text-orange-800',
+        'bg-rose-100 text-rose-800'
+      ];
+      badge.className = `px-3 py-1 rounded-full text-sm font-extrabold ${stageColors[calc.globalStage]}`;
+
+      document.getElementById('clinical-diag-text').textContent = calc.diagnosisText;
+      document.getElementById('max-point-text').textContent = `${fmtCm(calc.globalMax)} cm`;
+
+      document.getElementById('comp-ant-stage').textContent = `Estágio ${toRoman(calc.compStages.anterior)}`;
+      document.getElementById('comp-api-stage').textContent = `Estágio ${toRoman(calc.compStages.apical)}`;
+      document.getElementById('comp-pos-stage').textContent = `Estágio ${toRoman(calc.compStages.posterior)}`;
+
+      const alertBox = document.getElementById('clinical-alert-box');
+      if (calc.isElongation) {
+        alertBox.classList.remove('hidden');
+        alertBox.innerHTML = '<strong>Alerta Clínico:</strong> Dissociação entre C e D (D permanece alto). Caracteriza <strong>Alongamento Hipertrófico do Colo Uterino</strong> com preservação dos ligamentos uterossacros.';
+      } else if (calc.globalStage === 4) {
+        alertBox.classList.remove('hidden');
+        alertBox.innerHTML = `<strong>Alerta Clínico:</strong> Eversão completa (&ge; +${state.tvl - 2} cm). Avaliar úlceras de decúbito, estrogênio tópico e conduta cirúrgica (reconstrutiva vs. colpocleise).`;
+      } else if (calc.hasEnteroceleSign) {
+        alertBox.classList.remove('hidden');
+        alertBox.innerHTML = '<strong>Atenção Propedêutica:</strong> Descenso acentuado do fundo de saco posterior — realizar <strong>toque bidigital</strong> para investigar <strong>enterocele</strong> associada.';
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function updateAll() {
+      document.getElementById('chk-hyst').checked = state.hysterectomized;
+      renderPelvisSVG();
+      renderGrid();
+      renderDiagnosisCard();
+    }
+
+    function applyPreset(name) {
+      state = { ...PRESETS[name] };
+      enforceConstraints();
+      updateAll();
+    }
+
+    // =========================================================================
+    // 10. TUTORIAL INTERATIVO (EXPLORADOR DOS 9 QUADRADOS)
+    // =========================================================================
+    function renderTutorialExplorer() {
+      const grid = document.getElementById('tut-grid-explorer');
+      grid.innerHTML = GRID_CELLS.map(cell => {
+        const active = (selectedTutKey === cell.key);
+        return `
+          <button onclick="selectTutCell('${cell.key}')"
+                  class="p-3 rounded-xl border text-center transition-all ${active ? 'bg-blue-700 text-white border-blue-700 shadow-sm scale-[1.02]' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800'}">
+            <div class="text-base font-extrabold ${active ? 'text-white' : cell.color}">${cell.label}</div>
+            <div class="text-[10px] mt-0.5 ${active ? 'text-blue-100' : 'text-slate-500'}">${cell.sub}</div>
+          </button>
+        `;
+      }).join('');
+
+      const doc = POPQ_DOCS[selectedTutKey];
+      document.getElementById('tut-cell-detail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${doc.badgeClass}">${doc.comp}</span>
+            <h4 class="text-base font-extrabold text-slate-900 mt-1">${doc.name}</h4>
+          </div>
+          <div class="text-right bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+            <span class="block text-[10px] font-bold uppercase text-slate-400">Faixa possível</span>
+            <span class="text-xs font-extrabold text-slate-800">${doc.range}</span>
+          </div>
+        </div>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div>
+            <span class="font-extrabold text-slate-800 block mb-0.5">O que é e onde fica:</span>
+            <p class="text-slate-600 leading-relaxed">${doc.what}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100">
+            <span class="font-extrabold text-blue-900 block mb-0.5">O que acontece na pelve ao mexer nesse número:</span>
+            <p class="text-blue-950/85 leading-relaxed">${doc.effect}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <span class="font-extrabold text-amber-900 block mb-0.5">💡 Dica de Prova:</span>
+            <p class="text-amber-950/85 leading-relaxed">${doc.tip}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectTutCell(key) {
+      selectedTutKey = key;
+      renderTutorialExplorer();
+    }
+
+    function switchTutorialModule(num) {
+      activeTutModule = num;
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`tut-mod-${n}`).classList.toggle('hidden', n !== num);
+        const btn = document.getElementById(`tut-btn-${n}`);
+        btn.className = (n === num)
+          ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white transition'
+          : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      if (num === 2) renderTutorialExplorer();
+    }
+
+    function jumpToLabHighlight() {
+      switchMode('lab');
+      highlightPoint(selectedTutKey);
+    }
+
+    function openPresetInLab(presetName) {
+      switchMode('lab');
+      applyPreset(presetName);
+    }
+
+    // =========================================================================
+    // 11. NAVEGAÇÃO ENTRE MODOS
+    // =========================================================================
+    function startFromWelcome(mode) {
+      document.getElementById('welcome-overlay').classList.add('hidden');
+      switchMode(mode);
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+
+      ['tutorial', 'lab', 'quiz', 'builder'].forEach(m => {
+        const btn = document.getElementById(`tab-${m}`);
+        btn.className = (m === mode)
+          ? 'flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-blue-800 shadow-xs'
+          : 'flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      });
+
+      const isTut = (mode === 'tutorial');
+      document.getElementById('tutorial-view').classList.toggle('hidden', !isTut);
+      document.getElementById('simulator-view').classList.toggle('hidden', isTut);
+
+      if (isTut) {
+        switchTutorialModule(activeTutModule);
+        return;
+      }
+
+      document.getElementById('live-diagnosis-card').classList.toggle('hidden', mode !== 'lab');
+      document.getElementById('presets-card').classList.toggle('hidden', mode !== 'lab');
+      document.getElementById('quiz-panel').classList.toggle('hidden', mode !== 'quiz');
+      document.getElementById('builder-panel').classList.toggle('hidden', mode !== 'builder');
+      document.getElementById('hyst-toggle-wrap').classList.toggle('hidden', mode === 'quiz');
+
+      document.getElementById('pelvis-svg-wrapper').classList.remove('hidden');
+      document.getElemen
